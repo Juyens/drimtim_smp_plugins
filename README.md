@@ -6,6 +6,7 @@ project with its own wrapper, version and README.
 | Folder | Plugin | What it does |
 |---|---|---|
 | [`smp_invites`](smp_invites) | SMPInvites | Invite-only access where players bring in their own friends |
+| [`smp_pack`](smp_pack) | SMPPack | Placeholder that tells who has the server's resource pack loaded |
 
 ## Building a plugin
 
