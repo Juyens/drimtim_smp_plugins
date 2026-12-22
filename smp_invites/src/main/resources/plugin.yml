@@ -1,0 +1,35 @@
+name: SMPInvites
+version: "${version}"
+main: dev.drimtim.smpinvites.SmpInvitesPlugin
+api-version: "26.2"
+description: Invite-only access where players bring in their own friends.
+
+# Commands are registered in code through Paper's Brigadier API.
+permissions:
+  smpinvites.use:
+    description: Invite friends, cancel pending invites and list your own.
+    default: true
+  smpinvites.admin:
+    description: Every /invites command.
+    default: op
+    children:
+      smpinvites.admin.add: true
+      smpinvites.admin.remove: true
+      smpinvites.admin.give: true
+      smpinvites.admin.tree: true
+      smpinvites.admin.reload: true
+  smpinvites.admin.add:
+    description: Let someone in without spending invites.
+    default: op
+  smpinvites.admin.remove:
+    description: Revoke someone's access.
+    default: op
+  smpinvites.admin.give:
+    description: Give extra invites to a member.
+    default: op
+  smpinvites.admin.tree:
+    description: See who invited whom.
+    default: op
+  smpinvites.admin.reload:
+    description: Reload config.yml and messages.yml.
+    default: op
