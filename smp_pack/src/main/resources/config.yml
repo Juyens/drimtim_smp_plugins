@@ -1,0 +1,12 @@
+# Messages for players without the resource pack. They use MiniMessage:
+# https://docs.papermc.io/adventure/minimessage/format
+# Each one is sent once per session. Leave a list empty to send nothing.
+messages:
+  # The player said no. The game remembers it and never asks again for this server,
+  # so the only way back is the player's own server list.
+  declined:
+    - "<gray>You are playing without the server's resource pack.</gray>"
+    - "<gray>To turn it on: <yellow>Multiplayer</yellow>, select this server, <yellow>Edit</yellow>, <yellow>Server Resource Packs: Enabled</yellow>.</gray>"
+  # The player said yes but the download or the reload failed.
+  failed:
+    - "<gray>The resource pack could not be loaded. Rejoin to try again.</gray>"

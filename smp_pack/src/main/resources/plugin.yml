@@ -1,0 +1,6 @@
+name: SMPPack
+version: "${version}"
+main: dev.drimtim.smppack.SmpPackPlugin
+api-version: "26.2"
+description: Tells other plugins, through a placeholder, who has the server's resource pack loaded.
+depend: [PlaceholderAPI]
