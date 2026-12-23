@@ -30,6 +30,7 @@ public final class McnetPlugin extends JavaPlugin {
     public void onEnable() {
         if (LauncherClient.isPresent()) {
             registerCommand("mcnet", "Updates the server from its mcnet network", new LauncherCommand());
+            new LauncherEvents(this).listen();
             return;
         }
         saveDefaultConfig();

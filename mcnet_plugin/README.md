@@ -22,6 +22,9 @@ the restart. Then `config.yml` is not used and nothing is updated on stop. The c
 - `/mcnet status`: the installed commit and whether there is a newer one.
 - `/mcnet update`: installs the changes and restarts the server, if there are any.
 
+Before a restart, the plugin shows the players a title that counts down. Its text is in the `launcher.properties` of the
+launcher.
+
 The rest of this page is about the plugin on its own.
 
 ## What it changes
