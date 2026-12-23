@@ -1,0 +1,12 @@
+# GitHub repository with the mcnet network, as owner/name. It has to be public.
+# The plugin does nothing until repo and server have a value.
+repo: ''
+
+# Branch, tag or commit to use.
+ref: main
+
+# Name of this server in the network.
+server: ''
+
+# Look for changes when the server stops, so that a restart is enough to apply them.
+update-on-stop: true
