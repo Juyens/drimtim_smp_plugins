@@ -1,0 +1,9 @@
+name: SMPChatColors
+version: "${version}"
+main: dev.drimtim.smpchatcolors.SmpChatColorsPlugin
+api-version: "26.2"
+description: Lets chosen players write in colors, also when the chat plugin removes them.
+permissions:
+  smpchatcolors.use:
+    description: Write in the chat with color codes and MiniMessage tags.
+    default: op
