@@ -1,7 +1,7 @@
 # SMPPack
 
 Tells other plugins who has the server's resource pack loaded, so players without it can be
-shown plain text instead of broken icons.
+shown plain text instead of broken icons. It also keeps players safe while the pack loads.
 
 Requires Paper 26.2 and PlaceholderAPI. It does not send the pack: any plugin or
 `server.properties` can do that.
@@ -37,6 +37,15 @@ conditions:
     true: ' &e%ping%'
     false: ''
 ```
+
+## Protection while joining
+
+A pack sent after joining freezes the player's game while it loads, and mobs do not wait. From
+the moment a player joins until the pack is loaded, declined or fails, they take no damage, deal
+none and mobs ignore them. The void and `/kill` still work.
+
+It lasts `join-protection.max-seconds` at most, 30 by default, for clients that never answer. Set
+it to `0` if the server does not send a pack, or players would wait that long to be able to fight.
 
 ## Messages
 
