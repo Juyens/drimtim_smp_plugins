@@ -1,0 +1,10 @@
+name: SMPHotplug
+version: "${version}"
+main: dev.drimtim.smphotplug.HotplugPlugin
+api-version: "26.2"
+description: Loads, unloads and reloads plugins while the server runs.
+load: STARTUP
+permissions:
+  smphotplug.admin:
+    description: Lets you use /hotplug.
+    default: op

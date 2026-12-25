@@ -7,6 +7,7 @@ project with its own wrapper, version and README.
 |---|---|---|
 | [`smp_invites`](smp_invites) | SMPInvites | Invite-only access where players bring in their own friends |
 | [`smp_pack`](smp_pack) | SMPPack | Placeholder that tells who has the server's resource pack loaded |
+| [`smp_hotplug`](smp_hotplug) | SMPHotplug | Loads, removes and reloads plugins without restarting the server |
 
 ## Building a plugin
 
