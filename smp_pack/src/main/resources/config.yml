@@ -10,3 +10,9 @@ messages:
   # The player said yes but the download or the reload failed.
   failed:
     - "<gray>The resource pack could not be loaded. Rejoin to try again.</gray>"
+
+# The game freezes while it loads the pack, right after joining. Until it finishes, the player
+# takes no damage, deals none and mobs ignore them.
+join-protection:
+  # How long to wait at most for a player who never answers. Use 0 to turn it off.
+  max-seconds: 30
