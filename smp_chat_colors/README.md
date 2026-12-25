@@ -21,6 +21,8 @@ colors.
 
 Private messages are not covered: SunLight removes their colors in another way.
 
+Messages with colors but no text are not sent.
+
 ## Permission
 
 | Permission | Who has it | What it allows |
