@@ -1,6 +1,5 @@
 name: Mcnet
 version: "${version}"
 main: mcnet.plugin.McnetPlugin
-bootstrapper: mcnet.plugin.McnetBootstrap
-description: Updates the server from its mcnet network on GitHub
+description: Brings the commands and the restart countdown of mcnet-launcher into the game
 api-version: "26.2"
