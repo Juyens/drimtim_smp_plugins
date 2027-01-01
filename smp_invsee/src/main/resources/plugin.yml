@@ -1,0 +1,10 @@
+name: SMPInvSee
+version: "${version}"
+main: dev.drimtim.smpinvsee.SmpInvSeePlugin
+api-version: "26.2"
+description: Lays out SunLight's /invsee like the real inventory.
+depend: [SunLight]
+permissions:
+  drimtim.invsee.edit:
+    description: Take, move and add items in the inventory of another player.
+    default: false

@@ -1,0 +1,2 @@
+# Title of the window. %player% is the owner of the inventory.
+title: "Inventory of %player%"
