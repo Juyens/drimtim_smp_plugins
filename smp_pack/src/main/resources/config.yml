@@ -1,18 +1,30 @@
-# Messages for players without the resource pack. They use MiniMessage:
-# https://docs.papermc.io/adventure/minimessage/format
-# Each one is sent once per session. Leave a list empty to send nothing.
-messages:
-  # The player said no. The game remembers it and never asks again for this server,
-  # so the only way back is the player's own server list.
-  declined:
-    - "<gray>You are playing without the server's resource pack.</gray>"
-    - "<gray>To turn it on: <yellow>Multiplayer</yellow>, select this server, <yellow>Edit</yellow>, <yellow>Server Resource Packs: Enabled</yellow>.</gray>"
-  # The player said yes but the download or the reload failed.
-  failed:
-    - "<gray>The resource pack could not be loaded. Rejoin to try again.</gray>"
+# The pack is built and served by another plugin, ResourcePackManager by default.
+pack:
+  # The built pack. The path starts at the plugins folder.
+  file: ResourcePackManager/output/ResourcePackManager_RSP.zip
+  # Where players download it. %host% and %port% are the address each one joined with,
+  # and %hash% changes with the pack, so the game downloads it again only when it changes.
+  url: "http://%host%:%port%/rspm-pack/%hash%.zip"
 
-# The game freezes while it loads the pack, right after joining. Until it finishes, the player
-# takes no damage, deals none and mobs ignore them.
-join-protection:
-  # How long to wait at most for a player who never answers. Use 0 to turn it off.
-  max-seconds: 30
+# How long a player can take to answer, download and load the pack before being disconnected.
+max-seconds: 180
+
+# They use MiniMessage: https://docs.papermc.io/adventure/minimessage/format
+# Each item is a line.
+messages:
+  # Shown with the question, before entering.
+  prompt:
+    - "<white>This server needs its resource pack.</white>"
+  # Shown when they are not let in.
+  declined:
+    - "<red>You need the resource pack to play here.</red>"
+    - ""
+    - "<gray>Join again and accept it.</gray>"
+  failed:
+    - "<red>The resource pack could not be loaded.</red>"
+    - ""
+    - "<gray>Join again to retry.</gray>"
+  not-ready:
+    - "<yellow>The server is still preparing the resource pack.</yellow>"
+    - ""
+    - "<gray>Try again in a moment.</gray>"

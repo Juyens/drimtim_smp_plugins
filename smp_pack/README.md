@@ -1,54 +1,37 @@
 # SMPPack
 
-Tells other plugins who has the server's resource pack loaded, so players without it can be
-shown plain text instead of broken icons. It also keeps players safe while the pack loads.
+Asks for the server's resource pack before players enter the world, and lets in only those who
+load it. Nobody is left frozen among mobs while it loads, and everyone inside has the pack.
 
-Requires Paper 26.2 and PlaceholderAPI. It does not send the pack: any plugin or
-`server.properties` can do that.
+Requires Paper 26.2. Another plugin builds and serves the pack: [ResourcePackManager](https://modrinth.com/plugin/resourcepackmanager)
+by default, with `autoHost` and `samePortHosting` on.
 
-## Placeholder
+## What a player sees
 
-| Placeholder | Value |
+| What they do | What happens |
 |---|---|
-| `%smppack_loaded%` | `yes` once the client has the pack in use, `no` before that or without it |
+| Accept | The pack loads and they enter |
+| Decline | They are not let in, and see `messages.declined` |
+| Accept, but it fails or takes longer than `max-seconds` | They are not let in, and see `messages.failed` |
+| Join while the pack is still being built | They wait, and see `messages.not-ready` if it takes too long |
 
-## Using it in TAB
+The game remembers a no and answers by itself from then on. When that happens the plugin asks again
+as a required pack, so joining again is enough to accept it. A second no shows the game's own text.
 
-Header and footer, with the design without the pack last:
+## Changing the pack
 
-```yaml
-header-footer:
-  designs:
-    pack:
-      display-condition: '%smppack_loaded%=yes'
-      header: ...
-    default:
-      header: ...
-```
+Nothing has to be edited here. The address carries the hash of the pack, so the next player to join
+gets the new one.
 
-The tab list shows everyone the same names, so anything inside them has to check who is
-looking. Define a condition on the viewer and use it as `%rel_condition:pack-ping%`:
+## Settings
 
-```yaml
-conditions:
-  pack-ping:
-    conditions:
-    - '%viewer:smppack_loaded%=yes'
-    true: ' &e%ping%'
-    false: ''
-```
+The texts, the time limit and where the pack is are in `config.yml`. `/smppack reload` applies them
+(`smppack.reload`, operators).
 
-## Protection while joining
+## How it works
 
-A pack sent after joining freezes the player's game while it loads, and mobs do not wait. From
-the moment a player joins until the pack is loaded, declined or fails, they take no damage, deal
-none and mobs ignore them. The void and `/kill` still work.
+Paper lets plugins hold a connection in the configuration phase, before the player has a world. The
+pack is sent there, at the address each player joined with.
 
-It lasts `join-protection.max-seconds` at most, 30 by default, for clients that never answer. Set
-it to `0` if the server does not send a pack, or players would wait that long to be able to fight.
-
-## Messages
-
-`config.yml` holds what is sent, once per session, to players who decline the pack or fail to
-load it. There is no button to ask again: once a player declines, the game remembers it for
-that server and refuses the pack by itself until they enable it in their server list.
+ResourcePackManager has no setting to serve the pack without also asking once inside, so this plugin
+removes its join listener. If an update renames it, players would be asked twice.

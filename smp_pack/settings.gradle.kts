@@ -11,10 +11,6 @@ dependencyResolutionManagement {
         maven("https://repo.papermc.io/repository/maven-public/") {
             name = "papermc"
         }
-        maven("https://repo.extendedclip.com/releases/") {
-            name = "placeholderapi"
-            content { includeGroup("me.clip") }
-        }
     }
 }
 
