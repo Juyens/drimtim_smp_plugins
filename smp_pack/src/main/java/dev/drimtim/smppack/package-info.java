@@ -1,4 +1,4 @@
-/** Tracks who has the server resource pack loaded and exposes it as a placeholder. */
+/** Asks for the server resource pack before players enter the world. */
 @NullMarked
 package dev.drimtim.smppack;
 

@@ -1,30 +1,43 @@
 package dev.drimtim.smppack;
 
-import java.time.Duration;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandSender;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jspecify.annotations.Nullable;
 
 /** Entry point. */
 public final class SmpPackPlugin extends JavaPlugin {
 
-    private @Nullable PackExpansion expansion;
+    private volatile @Nullable Settings settings;
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
-        PackTracker tracker = new PackTracker();
-        getServer().getPluginManager().registerEvents(new PackListener(tracker, getConfig()), this);
-        Duration max = Duration.ofSeconds(Math.max(0, getConfig().getLong("join-protection.max-seconds")));
-        getServer().getPluginManager()
-                .registerEvents(new ProtectionListener(new JoinProtection(max, System::nanoTime)), this);
-        expansion = new PackExpansion(tracker, getPluginMeta().getVersion());
-        expansion.register();
+        load();
+        getServer().getPluginManager().registerEvents(new PackGate(this), this);
     }
 
+    /** {@code /smppack reload}: the next player to join already gets the new texts. */
     @Override
-    public void onDisable() {
-        if (expansion != null) {
-            expansion.unregister();
+    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (args.length != 1 || !args[0].equalsIgnoreCase("reload")) {
+            return false;
         }
+        reloadConfig();
+        load();
+        sender.sendPlainMessage("SMPPack: config.yml reloaded.");
+        return true;
+    }
+
+    Settings settings() {
+        Settings current = settings;
+        if (current == null) {
+            throw new IllegalStateException("The plugin is not enabled");
+        }
+        return current;
+    }
+
+    private void load() {
+        settings = Settings.read(getConfig(), getDataFolder().toPath().resolveSibling(""));
     }
 }

@@ -2,5 +2,14 @@ name: SMPPack
 version: "${version}"
 main: dev.drimtim.smppack.SmpPackPlugin
 api-version: "26.2"
-description: Tells other plugins who has the server's resource pack loaded and protects players while it loads.
-depend: [PlaceholderAPI]
+description: Asks for the resource pack before players enter, and lets in only those who load it.
+softdepend: [ResourcePackManager]
+commands:
+  smppack:
+    description: Reloads config.yml.
+    usage: /<command> reload
+    permission: smppack.reload
+permissions:
+  smppack.reload:
+    description: Use /smppack reload.
+    default: op

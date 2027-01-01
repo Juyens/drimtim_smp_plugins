@@ -6,7 +6,7 @@ project with its own wrapper, version and README.
 | Folder | Plugin | What it does |
 |---|---|---|
 | [`smp_invites`](smp_invites) | SMPInvites | Invite-only access where players bring in their own friends |
-| [`smp_pack`](smp_pack) | SMPPack | Placeholder that tells who has the server's resource pack loaded, and protection while it loads |
+| [`smp_pack`](smp_pack) | SMPPack | Asks for the resource pack before players enter, and lets in only those who load it |
 | [`smp_chat_colors`](smp_chat_colors) | SMPChatColors | Lets chosen players write in colors when the chat plugin removes them |
 | [`smp_invsee`](smp_invsee) | SMPInvSee | Lays out SunLight's `/invsee` like the real inventory, view only without a permission |
 | [`mcnet_plugin`](mcnet_plugin) | Mcnet | Brings `/mcnet status`, `/mcnet update` and the restart countdown of mcnet-launcher into the game |

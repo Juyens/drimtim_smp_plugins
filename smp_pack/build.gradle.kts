@@ -8,9 +8,8 @@ java {
 }
 
 dependencies {
-    // Both are provided by the server at runtime, so nothing is shaded.
+    // Provided by the server at runtime, so nothing is shaded.
     compileOnly(libs.paper.api)
-    compileOnly(libs.placeholderapi) { isTransitive = false }
 
     testImplementation(libs.paper.api)
     testImplementation(platform(libs.junit.bom))
