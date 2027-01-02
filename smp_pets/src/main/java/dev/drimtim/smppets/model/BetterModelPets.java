@@ -38,9 +38,11 @@ public final class BetterModelPets implements PetModels {
         if (renderer == null) {
             return null;
         }
+        // BetterModel 3.9.0 only moves the models that each player is looking at, and after they
+        // rejoin it goes by where they were when they left. Pets would stay invisible.
         EntityTracker tracker = renderer.create(
                 BukkitAdapter.adapt(body),
-                TrackerModifier.builder().damageTint(false).build(),
+                TrackerModifier.builder().damageTint(false).sightTrace(false).build(),
                 created -> {
                     created.scaler(ModelScaler.value((float) look.scale()));
                     if (look.texture() != null) {
