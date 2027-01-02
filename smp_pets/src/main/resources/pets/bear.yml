@@ -1,0 +1,27 @@
+# Every option is explained in EXAMPLE.txt. Apply changes with /pet reload.
+
+name: "Bear"
+icon:
+  material: honeycomb
+model: smp_bear
+scale: 0.85
+speed: 1
+mount: walk
+sounds:
+  ambient: entity.polar_bear.ambient
+  hurt: entity.polar_bear.hurt
+  volume: 0.5
+unlock:
+  bear: 30
+levels:
+  max: 19
+  cost: { bear: "3 + level" }
+
+abilities:
+  hearty:
+    description: "+{level * 0.25} hearts"
+    trigger: passive
+    effects:
+      - type: attribute
+        attribute: max_health
+        amount: level * 0.5

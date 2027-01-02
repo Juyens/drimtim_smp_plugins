@@ -1,0 +1,26 @@
+# Every option is explained in EXAMPLE.txt. Apply changes with /pet reload.
+
+name: "Octopus"
+icon:
+  material: ink_sac
+model: smp_octopus
+scale: 0.75
+speed: 0.9
+mount: walk
+sounds:
+  ambient: entity.squid.ambient
+  hurt: entity.squid.hurt
+  volume: 0.5
+unlock:
+  octopus: 30
+levels:
+  max: 19
+  cost: { octopus: "3 + level" }
+
+abilities:
+  gills:
+    description: "Breathe underwater"
+    trigger: passive
+    effects:
+      - type: potion
+        effect: water_breathing

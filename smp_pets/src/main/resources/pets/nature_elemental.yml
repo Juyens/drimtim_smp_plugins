@@ -1,27 +1,28 @@
-name: "<green>Nature Elemental"
-lore:
-  - "<gray>Flowers grow where it sleeps."
+# Every option is explained in EXAMPLE.txt. Apply changes with /pet reload.
+
+name: "Nature Elemental"
 icon:
   material: glow_berries
 model: Troyis_natureElementalPet
 mount: walk
+sounds:
+  ambient: entity.allay.ambient_without_item
+  hurt: entity.allay.hurt
 unlock:
   nature: 30
 levels:
-  2: { nature: 10 }
-  3: { nature: 15 }
-  4: { nature: 20 }
-  5: { nature: 30 }
+  max: 19
+  cost: { nature: "3 + level" }
 
 abilities:
   bloom:
-    description: "Heals you while your health is low"
+    description: "Heals you every {20 - level * 0.5}s while your health is low"
     trigger: repeating
     condition: health < max_health / 2
-    cooldown: 20 - level
+    cooldown: 20 - level * 0.5
     effects:
       - type: heal
-        amount: 1 + level * 0.5
+        amount: 1 + level * 0.2
       - type: particle
         particle: happy_villager
       - type: animation

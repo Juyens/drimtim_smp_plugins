@@ -1,0 +1,31 @@
+# Every option is explained in EXAMPLE.txt. Apply changes with /pet reload.
+
+name: "Demon"
+icon:
+  material: nether_wart
+model: smp_demon
+scale: 0.65
+speed: 1.1
+mount: walk
+sounds:
+  ambient: entity.piglin_brute.ambient
+  hurt: entity.piglin_brute.hurt
+  volume: 0.4
+unlock:
+  demon: 30
+levels:
+  max: 19
+  cost: { demon: "3 + level" }
+
+abilities:
+  life_steal:
+    description: "{10 + level}% chance to steal health"
+    trigger: [attack-player, attack-mob]
+    chance: 10 + level
+    cooldown: 4
+    effects:
+      - type: heal
+        amount: 1 + level * 0.1
+      - type: particle-line
+        particle: crimson_spore
+        target: other

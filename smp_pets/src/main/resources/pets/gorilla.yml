@@ -1,0 +1,26 @@
+# Every option is explained in EXAMPLE.txt. Apply changes with /pet reload.
+
+name: "Gorilla"
+icon:
+  material: black_dye
+model: smp_gorilla
+scale: 0.75
+speed: 1
+mount: walk
+sounds:
+  ambient: entity.panda.ambient
+  hurt: entity.panda.hurt
+  volume: 0.5
+unlock:
+  gorilla: 30
+levels:
+  max: 19
+  cost: { gorilla: "3 + level" }
+
+abilities:
+  tough:
+    description: "{5 + level}% less damage"
+    trigger: [defend-player, defend-mob, defend-projectile]
+    effects:
+      - type: change-damage
+        multiply: 1 - (5 + level) / 100

@@ -1,0 +1,34 @@
+# Every option is explained in EXAMPLE.txt. Apply changes with /pet reload.
+
+name: "Reindeer"
+icon:
+  material: snowball
+model: smp_reindeer
+scale: 0.7
+speed: 1.2
+mount: walk
+sounds:
+  ambient: entity.goat.ambient
+  hurt: entity.goat.hurt
+  volume: 0.4
+unlock:
+  reindeer: 30
+levels:
+  max: 19
+  cost: { reindeer: "3 + level" }
+
+abilities:
+  warm_coat:
+    description: "Never freezes, and walks {level * 0.5}% faster"
+    trigger: passive
+    effects:
+      - type: attribute
+        attribute: movement_speed
+        operation: add_scalar
+        amount: level * 0.5 / 100
+
+  thaw:
+    description: "Warms you up"
+    trigger: repeating
+    effects:
+      - type: thaw

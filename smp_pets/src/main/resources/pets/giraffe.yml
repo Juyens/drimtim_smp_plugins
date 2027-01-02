@@ -1,0 +1,27 @@
+# Every option is explained in EXAMPLE.txt. Apply changes with /pet reload.
+
+name: "Giraffe"
+icon:
+  material: acacia_leaves
+model: smp_giraffe
+scale: 0.7
+speed: 1.1
+mount: walk
+sounds:
+  ambient: entity.llama.ambient
+  hurt: entity.llama.hurt
+  volume: 0.5
+unlock:
+  giraffe: 30
+levels:
+  max: 19
+  cost: { giraffe: "3 + level" }
+
+abilities:
+  long_reach:
+    description: "Reach blocks {level * 0.1} further"
+    trigger: passive
+    effects:
+      - type: attribute
+        attribute: block_interaction_range
+        amount: level * 0.1

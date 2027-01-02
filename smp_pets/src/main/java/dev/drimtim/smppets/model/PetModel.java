@@ -8,7 +8,7 @@ public interface PetModel {
     /** False once the model is gone, such as after its plugin reloads. */
     boolean isOpen();
 
-    /** In blocks. */
+    /** From the ground to the top of the model, in blocks. */
     double height();
 
     /** Plays an animation once, if the model has it. */

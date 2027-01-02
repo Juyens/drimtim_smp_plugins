@@ -4,14 +4,15 @@ Pets for a Paper 26.2 server, with [BetterModel](https://github.com/toxicity188/
 models. Players unlock them by collecting fragments, never with money.
 
 - Fragments are items. Right-clicking one adds it to the player's balance.
-- With enough fragments a pet is unlocked in `/pet`, and more of them raise its level.
+- With enough fragments a pet is unlocked from the menu, and more of them raise its level.
 - Each pet can have abilities that get better with its level, skins, and be ridden.
 
 ## Installing
 
-1. Install BetterModel 3.9.0 and put the models in `plugins/BetterModel/models`. The
-   bundled pets use `rduck_*`, `christmas_cat_*` and `Troyis_*ElementalPet`, which are
-   licensed and not part of this repository.
+1. Install BetterModel 3.9.0. Eighteen pets bring their models inside the plugin. The duck,
+   the cat and the elementals use `rduck_*`, `christmas_cat_*` and `Troyis_*ElementalPet`,
+   which are licensed and not part of this repository: put them in
+   `plugins/BetterModel/models`, or delete those files from `pets/`.
 2. Remove AdvancedPets if it is there, since it also uses `/pet` and `/pets`.
 3. Copy `SMPPets-<version>.jar` to `plugins/` and restart the server.
 
@@ -21,7 +22,7 @@ models. Players unlock them by collecting fragments, never with money.
 
 | Command | Permission | Default |
 |---|---|---|
-| `/pet` | `smppets.use` | everyone |
+| `/pet`, `/pet unlock`, `/pet help` | `smppets.use` | everyone |
 | `/pet summon <pet>`, `/pet dismiss`, `/pet menu` | `smppets.use` | everyone |
 | `/pet sit`, `/pet ride`, `/pet rename [name]` | `smppets.use` | everyone |
 | `/pet fragments` | `smppets.use` | everyone |
@@ -30,10 +31,12 @@ models. Players unlock them by collecting fragments, never with money.
 | `/pet fragments item <player> <type> <amount>` | `smppets.admin` | op |
 | `/pet grant\|revoke <player> <pet>` | `smppets.admin` | op |
 | `/pet level <player> <pet> <level>` | `smppets.admin` | op |
+| `/pet list`, `/pet despawn <player>`, `/pet open <player>` | `smppets.admin` | op |
+| `/pet display <pet>`, `/pet cleardisplays` | `smppets.admin` | op |
 | `/pet reload` | `smppets.admin` | op |
 
-Except for `item`, the admin commands also work with players who are offline, and all of
-them from the console. `smppets.rename.colors` lets players use colors in names.
+The admin commands also work with players who are offline, except for `item` and `open`, and
+from the console, except for the displays. `smppets.rename.colors` lets players use colors in names.
 
 ## Handing out fragments
 
@@ -44,8 +47,11 @@ pet fragments item <player> fire 3      the items, which can be traded
 pet fragments give <player> fire 3      straight to the balance
 ```
 
-Plugins can use `PetFragments` from Bukkit's `ServicesManager`, and listen to
-`PetUnlockEvent`.
+## For other plugins
+
+`PetFragments` gives and takes fragments, and `ActivePetLookup` tells which pets are out.
+Both come from Bukkit's `ServicesManager`. The events are `PetUnlockEvent`, `PetSpawnEvent`,
+`PetDespawnEvent` and `PetRideEvent`.
 
 ## Fragments
 
@@ -57,23 +63,38 @@ without affecting the ones already handed out.
 ## Pets
 
 Each file in `pets/` is a pet, and its name is the id. A file with a mistake is left out
-and the console says which option is wrong.
+and the console says which option is wrong. `pets/EXAMPLE.txt` has every option explained
+and can be copied to start a new one.
 
 | Option | Meaning |
 |---|---|
-| `name`, `lore`, `icon` | How it looks in menus |
+| `name`, `lore`, `icon` | How it looks in menus, which show `lore` as `<description>` |
 | `model` | The BetterModel model |
 | `texture` | A texture variation of the model, as `group:name` |
 | `scale`, `speed` | 1 is normal |
 | `name-height` | Blocks from the ground to its name. Follows the model by default |
 | `mount` | `none`, `walk` or `fly` |
+| `sounds` | `ambient`, `hurt`, `volume` and `pitch` |
 | `unlock` | Fragments to unlock it. Leave it out to make it free |
-| `levels` | Fragments for each level from 2 up |
+| `levels` | Fragments for each level from 2 up, or `max` and a `cost` formula |
 | `skins` | Other looks, each with `name`, `model` or `texture`, `cost`, `permission` and `icon` |
 | `abilities` | See below |
 
 BetterModel plays the animations `idle`, `walk` and `spawn` by itself. Clicking and riding
 need a `hitbox` or seat bone in the model.
+
+## Menus
+
+They are in the `menus` folder, and every button, text and slot can be changed.
+
+| File | Menu |
+|---|---|
+| `main.yml` | The pets a player has. `/pet` |
+| `unlock.yml` | Every pet and the fragments it takes. A click unlocks it |
+| `pet.yml` | The options of the pet that is out. Opened by right-clicking it |
+| `skins.yml`, `levels.yml` | Its skins and levels |
+
+Renaming from the menu takes the next chat message as the name, or `cancel`.
 
 ## Abilities
 
@@ -97,44 +118,19 @@ Every number can be a formula with `+ - * / %`, comparisons, `&&`, `||`, `!`, an
 `max`, `random`, `round`, `floor`, `ceil` and `abs`. Times are in ticks, except
 `cooldown`, in seconds.
 
-**Variables:** `level`, `damage`, `health`, `max_health`, `food`, `y`, `sneaking`,
-`sprinting`, `flying`, `gliding`, `in_water`, `burning`, `night`, `other_health`,
-`other_max_health`, `other_distance`. Descriptions only have `level`.
+`pets/EXAMPLE.txt` lists the variables, the 41 triggers and the 71 effects with their
+options. An effect is applied to its `target`: `owner` (default), `other`, `nearby-mobs` or
+`nearby-players`, these two with `radius`.
 
-**Triggers:** `passive`, `repeating`, `attack-player`, `attack-mob`, `shoot-player`,
-`shoot-mob`, `defend-player`, `defend-mob`, `defend-projectile`, `kill-player`, `kill-mob`,
-`death`, `fall-damage`, `fire-damage`, `explosion-damage`, `drown-damage`, `other-damage`,
-`mine`, `eat`, `fish`, `jump`, `sneak`, `right-click`, `shoot-bow`, `item-break`.
+Passive abilities last while the pet is out and only take `potion`, `attribute`, `fly` and
+`permission`. Abilities skip anything another plugin cancelled, such as fights in protected
+regions. Explosions never break blocks, felling and area mining go through the usual checks
+for each block, and no effect takes an item away from another player.
 
-**Targets:** `owner` (default), `other`, `nearby-mobs` and `nearby-players`, these two with
-`radius`.
+## Pets for ranks
 
-| Effect | Options |
-|---|---|
-| `potion` | `effect`, `ticks`, `amplifier`, `particles` |
-| `cure` | `effect` |
-| `attribute` (passive only) | `attribute`, `amount`, `operation` |
-| `heal`, `damage`, `experience` | `amount` |
-| `change-damage` | `multiply`, `add` |
-| `cancel-damage`, `extinguish`, `teleport-behind` | |
-| `burn`, `freeze`, `invulnerable`, `air` | `ticks` |
-| `lightning` | `damage` |
-| `explode` | `power`. Never breaks blocks |
-| `push`, `pull` | `strength` |
-| `launch` | `up`, `forward` |
-| `feed` | `food`, `saturation` |
-| `repair` | `amount`, `slot` |
-| `give-item` | `material`, `amount` |
-| `particle` | `particle`, `count`, `spread` |
-| `sound` | `sound`, `volume`, `pitch` |
-| `message`, `action-bar` | `text` |
-| `title` | `title`, `subtitle` |
-| `command` | `command`, run by the console, with `{owner}`, `{target}` and `{level}` |
-| `animation` | `animation`, played by the pet |
-| `wait` | `ticks` before the effects after it |
-
-Passive abilities last while the pet is out and only take `potion` and `attribute`.
-Abilities skip anything another plugin cancelled, such as fights in protected regions.
+With `pet-permissions: true` in `config.yml`, whoever has `smppets.pet.<pet>` can use that
+pet without unlocking it, for as long as they have the permission.
 
 ## Data
 

@@ -4,12 +4,14 @@ import dev.drimtim.smppets.model.PetModel;
 import dev.drimtim.smppets.storage.OwnedPet;
 import java.util.HashSet;
 import java.util.Set;
+import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.entity.Pig;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.util.Transformation;
+import org.bukkit.util.Vector;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
@@ -18,8 +20,17 @@ import org.jspecify.annotations.Nullable;
 public final class ActivePet {
 
     private static final double HURRY_SPEED = 1.5;
-    private static final double NAME_GAP = 0.25;
+    private static final double NAME_GAP = 0.3;
     private static final double SWIM_SPEED = 0.12;
+    private static final double PUNCH_SPEED = 0.3;
+    private static final int COMBO_TICKS = 60;
+
+    /**
+     * Past this many blocks the pet is summoned again instead of teleported. BetterModel goes
+     * through every block between two positions of a hitbox, loading chunks on the way, so
+     * moving a pet across the map would freeze the server.
+     */
+    private static final double FAR = 48;
 
     private final Player owner;
     private final PetType type;
@@ -28,6 +39,8 @@ public final class ActivePet {
     private final PetModel model;
     private final Set<String> passives = new HashSet<>();
     private OwnedPet data;
+    private int combo;
+    private int lastHitTick;
     private boolean sitting;
 
     ActivePet(Player owner, PetType type, OwnedPet data, Pig body, TextDisplay label, PetModel model) {
@@ -56,6 +69,20 @@ public final class ActivePet {
 
     public OwnedPet data() {
         return data;
+    }
+
+    /** Hits in a row without more than a few seconds between them. */
+    public int combo() {
+        return body.getServer().getCurrentTick() - lastHitTick > COMBO_TICKS ? 0 : combo;
+    }
+
+    public void addHit() {
+        combo = combo() + 1;
+        lastHitTick = body.getServer().getCurrentTick();
+    }
+
+    public void endCombo() {
+        combo = 0;
     }
 
     /** Ids of the passive abilities that are on. */
@@ -103,9 +130,14 @@ public final class ActivePet {
         label.text(name);
     }
 
-    /** False when something took part of the pet away and it has to be summoned again. */
+    /** False when something took part of the pet away, or it was left behind, and it has to be summoned again. */
     boolean isIntact() {
-        return body.isValid() && label.isValid() && model.isOpen() && body.getWorld().equals(owner.getWorld());
+        return body.isValid() && label.isValid() && model.isOpen() && body.getWorld().equals(owner.getWorld())
+                && (sitting || isMounted() || distance() <= FAR);
+    }
+
+    private double distance() {
+        return body.getLocation().distance(owner.getLocation());
     }
 
     /** Where it is sitting, or null if it isn't or that place is no longer reachable. */
@@ -113,12 +145,35 @@ public final class ActivePet {
         return sitting && body.isValid() && body.getWorld().equals(owner.getWorld()) ? body.getLocation() : null;
     }
 
+    /** A push away from whoever hit it. It takes no damage. */
+    void punch(Player attacker) {
+        play(type.sounds().hurt());
+        Vector away = body.getLocation().toVector().subtract(attacker.getLocation().toVector()).setY(0);
+        if (!sitting && !isMounted() && away.lengthSquared() > 1.0E-4) {
+            body.setVelocity(away.normalize().multiply(PUNCH_SPEED).setY(PUNCH_SPEED));
+        }
+    }
+
+    void playAmbient() {
+        play(type.sounds().ambient());
+    }
+
+    private void play(@Nullable Sound sound) {
+        if (sound != null) {
+            body.getWorld().playSound(sound, body.getX(), body.getY(), body.getZ());
+        }
+    }
+
     void tick(Follow follow) {
+        // The name would be in the rider's face.
+        float range = isMounted() ? 0 : 1;
+        if (label.getViewRange() != range) {
+            label.setViewRange(range);
+        }
         if (body.isInWater() && !isMounted()) {
             body.setVelocity(body.getVelocity().setY(SWIM_SPEED));
         }
-        double distance = body.getLocation().distance(owner.getLocation());
-        switch (follow.decide(sitting, isMounted(), distance)) {
+        switch (follow.decide(sitting, isMounted(), distance())) {
             case STAY -> body.getPathfinder().stopPathfinding();
             case WALK -> body.getPathfinder().moveTo(owner, 1);
             case HURRY -> body.getPathfinder().moveTo(owner, HURRY_SPEED);

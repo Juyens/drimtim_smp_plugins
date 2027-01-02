@@ -1,102 +1,118 @@
 # SMPPets messages, in MiniMessage format: https://docs.papermc.io/adventure/minimessage/format
 # Apply changes with /pet reload. Words in <angle brackets> such as <player> are filled in
 # by the plugin, and <prefix> works in every message. A message set to "" is not sent.
-# If a message is missing here, the default one is used.
+# If a message is missing here, the default one is used. Menus have their own files in the
+# menus folder.
 
-prefix: "<dark_gray>[<light_purple>✧</light_purple>]</dark_gray> "
+prefix: "<green>[SMPPets]</green>"
+
+# /pet help. Only admins see the second part.
+help:
+  header: |-
+    <white>[\<] <dark_gray>+-------<</dark_gray> <green><bold>SMPPets</bold></green> (Page 1/1) <dark_gray>>-------+</dark_gray> [>]
+    <reset>
+  player: |-
+    <reset>  <click:suggest_command:'/pet'><hover:show_text:'<dark_gray> <yellow>Desc: <gray>Open the pets menu<newline><dark_gray> <yellow>Permission: <gray>smppets.use<newline><dark_gray> <yellow>Usage: <gray>/pet'><white>/pet</white> <gray>- <yellow>Open the pets menu</hover></click>
+    <reset>  <click:suggest_command:'/pet unlock'><hover:show_text:'<dark_gray> <yellow>Desc: <gray>See which pets you can unlock<newline><dark_gray> <yellow>Permission: <gray>smppets.use<newline><dark_gray> <yellow>Usage: <gray>/pet unlock'><white>/pet unlock</white> <gray>- <yellow>See which pets you can unlock</hover></click>
+    <reset>  <click:suggest_command:'/pet fragments'><hover:show_text:'<dark_gray> <yellow>Desc: <gray>List your fragments<newline><dark_gray> <yellow>Permission: <gray>smppets.use<newline><dark_gray> <yellow>Usage: <gray>/pet fragments'><white>/pet fragments</white> <gray>- <yellow>List your fragments</hover></click>
+    <reset>  <click:suggest_command:'/pet menu'><hover:show_text:'<dark_gray> <yellow>Desc: <gray>Open your pet\'s menu<newline><dark_gray> <yellow>Permission: <gray>smppets.use<newline><dark_gray> <yellow>Usage: <gray>/pet menu'><white>/pet menu</white> <gray>- <yellow>Open your pet's menu</hover></click>
+    <reset>  <click:suggest_command:'/pet summon '><hover:show_text:'<dark_gray> <yellow>Desc: <gray>Spawn one of your pets<newline><dark_gray> <yellow>Permission: <gray>smppets.use<newline><dark_gray> <yellow>Usage: <gray>/pet summon \<pet>'><white>/pet summon</white> <dark_green>\<pet></dark_green> <gray>- <yellow>Spawn one of your pets</hover></click>
+    <reset>  <click:suggest_command:'/pet dismiss'><hover:show_text:'<dark_gray> <yellow>Desc: <gray>Despawn your pet<newline><dark_gray> <yellow>Permission: <gray>smppets.use<newline><dark_gray> <yellow>Usage: <gray>/pet dismiss'><white>/pet dismiss</white> <gray>- <yellow>Despawn your pet</hover></click>
+    <reset>  <click:suggest_command:'/pet sit'><hover:show_text:'<dark_gray> <yellow>Desc: <gray>Sit your pet<newline><dark_gray> <yellow>Permission: <gray>smppets.use<newline><dark_gray> <yellow>Usage: <gray>/pet sit'><white>/pet sit</white> <gray>- <yellow>Sit your pet</hover></click>
+    <reset>  <click:suggest_command:'/pet ride'><hover:show_text:'<dark_gray> <yellow>Desc: <gray>Ride your pet<newline><dark_gray> <yellow>Permission: <gray>smppets.use<newline><dark_gray> <yellow>Usage: <gray>/pet ride'><white>/pet ride</white> <gray>- <yellow>Ride your pet</hover></click>
+    <reset>  <click:suggest_command:'/pet rename '><hover:show_text:'<dark_gray> <yellow>Desc: <gray>Rename your pet<newline><dark_gray> <yellow>Permission: <gray>smppets.use<newline><dark_gray> <yellow>Usage: <gray>/pet rename [name]'><white>/pet rename</white> <dark_green>[name]</dark_green> <gray>- <yellow>Rename your pet</hover></click>
+  admin: |-
+    <reset>  <click:suggest_command:'/pet fragments view '><hover:show_text:'<dark_gray> <yellow>Desc: <gray>See what a player has<newline><dark_gray> <yellow>Permission: <gray>smppets.admin<newline><dark_gray> <yellow>Usage: <gray>/pet fragments view \<player>'><white>/pet fragments view</white> <dark_green>\<player></dark_green> <gray>- <yellow>See what a player has</hover></click>
+    <reset>  <click:suggest_command:'/pet fragments give '><hover:show_text:'<dark_gray> <yellow>Desc: <gray>Add fragments to a player<newline><dark_gray> <yellow>Permission: <gray>smppets.admin<newline><dark_gray> <yellow>Usage: <gray>/pet fragments give \<player> \<type> \<amount>'><white>/pet fragments give</white> <dark_green>\<player> \<type> \<amount></dark_green> <gray>- <yellow>Add fragments to a player</hover></click>
+    <reset>  <click:suggest_command:'/pet fragments take '><hover:show_text:'<dark_gray> <yellow>Desc: <gray>Remove fragments from a player<newline><dark_gray> <yellow>Permission: <gray>smppets.admin<newline><dark_gray> <yellow>Usage: <gray>/pet fragments take \<player> \<type> \<amount>'><white>/pet fragments take</white> <dark_green>\<player> \<type> \<amount></dark_green> <gray>- <yellow>Remove fragments from a player</hover></click>
+    <reset>  <click:suggest_command:'/pet fragments set '><hover:show_text:'<dark_gray> <yellow>Desc: <gray>Set a player\'s fragments<newline><dark_gray> <yellow>Permission: <gray>smppets.admin<newline><dark_gray> <yellow>Usage: <gray>/pet fragments set \<player> \<type> \<amount>'><white>/pet fragments set</white> <dark_green>\<player> \<type> \<amount></dark_green> <gray>- <yellow>Set a player's fragments</hover></click>
+    <reset>  <click:suggest_command:'/pet fragments item '><hover:show_text:'<dark_gray> <yellow>Desc: <gray>Give the fragment items<newline><dark_gray> <yellow>Permission: <gray>smppets.admin<newline><dark_gray> <yellow>Usage: <gray>/pet fragments item \<player> \<type> \<amount>'><white>/pet fragments item</white> <dark_green>\<player> \<type> \<amount></dark_green> <gray>- <yellow>Give the fragment items</hover></click>
+    <reset>  <click:suggest_command:'/pet grant '><hover:show_text:'<dark_gray> <yellow>Desc: <gray>Add a pet to a player<newline><dark_gray> <yellow>Permission: <gray>smppets.admin<newline><dark_gray> <yellow>Usage: <gray>/pet grant \<player> \<pet>'><white>/pet grant</white> <dark_green>\<player> \<pet></dark_green> <gray>- <yellow>Add a pet to a player</hover></click>
+    <reset>  <click:suggest_command:'/pet revoke '><hover:show_text:'<dark_gray> <yellow>Desc: <gray>Remove a pet from a player<newline><dark_gray> <yellow>Permission: <gray>smppets.admin<newline><dark_gray> <yellow>Usage: <gray>/pet revoke \<player> \<pet>'><white>/pet revoke</white> <dark_green>\<player> \<pet></dark_green> <gray>- <yellow>Remove a pet from a player</hover></click>
+    <reset>  <click:suggest_command:'/pet level '><hover:show_text:'<dark_gray> <yellow>Desc: <gray>Set a pet\'s level<newline><dark_gray> <yellow>Permission: <gray>smppets.admin<newline><dark_gray> <yellow>Usage: <gray>/pet level \<player> \<pet> \<level>'><white>/pet level</white> <dark_green>\<player> \<pet> \<level></dark_green> <gray>- <yellow>Set a pet's level</hover></click>
+    <reset>  <click:suggest_command:'/pet list'><hover:show_text:'<dark_gray> <yellow>Desc: <gray>List all the pets<newline><dark_gray> <yellow>Permission: <gray>smppets.admin<newline><dark_gray> <yellow>Usage: <gray>/pet list'><white>/pet list</white> <gray>- <yellow>List all the pets</hover></click>
+    <reset>  <click:suggest_command:'/pet despawn '><hover:show_text:'<dark_gray> <yellow>Desc: <gray>Despawn a player\'s pet<newline><dark_gray> <yellow>Permission: <gray>smppets.admin<newline><dark_gray> <yellow>Usage: <gray>/pet despawn \<player>'><white>/pet despawn</white> <dark_green>\<player></dark_green> <gray>- <yellow>Despawn a player's pet</hover></click>
+    <reset>  <click:suggest_command:'/pet open '><hover:show_text:'<dark_gray> <yellow>Desc: <gray>Open the pets menu for a player<newline><dark_gray> <yellow>Permission: <gray>smppets.admin<newline><dark_gray> <yellow>Usage: <gray>/pet open \<player>'><white>/pet open</white> <dark_green>\<player></dark_green> <gray>- <yellow>Open the pets menu for a player</hover></click>
+    <reset>  <click:suggest_command:'/pet display '><hover:show_text:'<dark_gray> <yellow>Desc: <gray>Show a pet where you stand<newline><dark_gray> <yellow>Permission: <gray>smppets.admin<newline><dark_gray> <yellow>Usage: <gray>/pet display \<pet>'><white>/pet display</white> <dark_green>\<pet></dark_green> <gray>- <yellow>Show a pet where you stand</hover></click>
+    <reset>  <click:suggest_command:'/pet cleardisplays'><hover:show_text:'<dark_gray> <yellow>Desc: <gray>Remove the displays within 10 blocks<newline><dark_gray> <yellow>Permission: <gray>smppets.admin<newline><dark_gray> <yellow>Usage: <gray>/pet cleardisplays'><white>/pet cleardisplays</white> <gray>- <yellow>Remove the displays within 10 blocks</hover></click>
+    <reset>  <click:suggest_command:'/pet reload'><hover:show_text:'<dark_gray> <yellow>Desc: <gray>Reload the configuration<newline><dark_gray> <yellow>Permission: <gray>smppets.admin<newline><dark_gray> <yellow>Usage: <gray>/pet reload'><white>/pet reload</white> <gray>- <yellow>Reload the configuration</hover></click>
+  footer: |-
+    <reset>
+    <reset>  <dark_green>\<></dark_green> <white>- Required Arguments<gray>; <blue>[]</blue> <white>- Optional Arguments
+    <gray>* TIP: You can hover/click commands to see more information.
+    <white>[\<] <dark_gray>+-------<</dark_gray> <green><bold>SMPPets</bold></green> (Page 1/1) <dark_gray>>-------+</dark_gray> [>]
 
 error:
-  storage: "<prefix><red>Something went wrong. Try again, and tell staff if it keeps happening."
-  loading: "<prefix><gray>Your pets are still loading, try again in a moment."
-  no-such-pet: "<prefix><red>There is no pet called <pet>."
-  no-such-fragment: "<prefix><red>There is no fragment called <fragment>."
-  no-such-player: "<prefix><red><player> has never joined, or is offline."
-  not-owned: "<prefix><red>That pet is not unlocked."
-  no-active-pet: "<prefix><red>You have no pet out. Choose one with /pet."
-  bad-world: "<prefix><red>Pets are not allowed in this world."
-  cannot-ride: "<prefix><red>You can't ride this pet right now."
-  no-permission: "<prefix><red>You don't have permission for that."
+  storage: "<prefix> <red>Something went wrong. Try again, and tell staff if it keeps happening."
+  loading: "<prefix> <red>Your pets are still loading, try again in a moment."
+  no-such-pet: "<prefix> <red>There is no pet called <pet>."
+  no-such-fragment: "<prefix> <red>There is no fragment called <fragment>."
+  no-such-player: "<prefix> <red><player> has never joined, or is offline."
+  not-owned: "<prefix> <red>That pet is not unlocked!"
+  no-active-pet: "<prefix> <red>You do not have an active pet!"
+  bad-world: "<prefix> <red>Pets are not allowed in this world."
+  cannot-ride: "<prefix> <red>You cannot ride this pet."
+  no-permission: "<prefix> <red>You do not have permission."
 
 pet:
-  # Shown over the pet. Also takes <owner>.
-  label: "<pet> <dark_gray>[<light_purple><level></light_purple>]"
-  summoned: "<prefix><pet> <gray>is with you."
-  dismissed: "<prefix><gray>Your pet went to rest."
-  sitting: "<prefix><gray>Your pet will wait here."
-  following: "<prefix><gray>Your pet follows you again."
-  unlocked: "<prefix><gray>You unlocked <pet>! Bring it out with <light_purple>/pet</light_purple>."
-  leveled-up: "<prefix><pet> <gray>is now level <light_purple><level></light_purple>!"
-  skin-changed: "<prefix><gray>Your pet has a new look."
-  skin-unlocked: "<prefix><gray>You unlocked the skin <skin>!"
-  not-enough: "<prefix><red>You don't have enough fragments."
-  renamed: "<prefix><gray>Your pet is now called <pet>."
-  name-reset: "<prefix><gray>Your pet has its own name again."
-  name-too-long: "<prefix><red>Names must have from 1 to <max> characters."
-  name-blocked: "<prefix><red>Choose another name."
-  rename-prompt: "<prefix><gray>Click here and write the new name after <light_purple>/pet rename</light_purple>."
-  max-level: "<prefix><gray>Your pet is already at the maximum level."
+  # Shown over the pet.
+  label: "<green><owner>'s <white><bold><pet></bold></white> <gray>(<aqua>lvl <level></aqua>)"
+  summoned: "<prefix> <green>Your pet <bold><pet></bold> has spawned!"
+  dismissed: "<prefix> <red>Your pet <bold><pet></bold> has despawned!"
+  sitting: "<prefix> <green>Your pet is now sitting."
+  following: "<prefix> <green>Your pet is no longer sitting."
+  unlocked: "<prefix> <green>Successfully unlocked the pet <white><pet></white>!"
+  leveled-up: "<prefix> <green>Upgrade unlocked <bold>successfully</bold> <gray>(level <level>)"
+  skin-changed: "<prefix> <green>Your pet has changed its skin!"
+  skin-unlocked: "<prefix> <green>Successfully unlocked the skin <white><skin></white>!"
+  not-enough: "<prefix> <red>You do not have enough fragments."
+  renamed: "<prefix> <green>Your pet has been renamed to <white><pet></white>!"
+  name-reset: "<prefix> <green>Your pet has its own name again."
+  name-too-long: "<prefix> <red>The new name must have from 1 to <max> characters."
+  name-blocked: "<prefix> <red>The new name contains banned words."
+  rename-prompt: "<prefix> <white>Type your pet's new name in chat. Use <red><italic>cancel</italic></red> to cancel renaming."
+  rename-cancelled: "<prefix> <red>Renaming has been cancelled."
+  max-level: "<prefix> <red>This pet has no more upgrades!"
+  no-skins: "<prefix> <red>This pet has no skins!"
 
 fragments:
-  redeemed: "<prefix><gray>+<light_purple><amount></light_purple> <fragment><gray>. You have <light_purple><balance></light_purple>."
-  received: "<prefix><gray>You received <light_purple><amount></light_purple> <fragment><gray>."
-  title: "<prefix><gray>Your fragments:"
-  line: "<dark_gray>- <fragment><gray>: <light_purple><amount>"
-  empty: "<dark_gray>- none yet"
-  unknown-item: "<prefix><red>This fragment is no longer used. Show it to staff."
+  redeemed: "<prefix> <green>You redeemed <white><amount></white> <fragment>! <gray>(you have <balance>)"
+  received: "<prefix> <green>You received <white><amount></white> <fragment>!"
+  title: "<prefix> <green>Your fragments:"
+  line: "  <gray>► <fragment><gray>: <white><amount>"
+  empty: "  <gray>► None yet"
+  unknown-item: "<prefix> <red>This fragment is no longer used. Show it to staff."
 
 admin:
-  help: "<prefix><gray>Manage pets:<newline><light_purple>/pet fragments view <dark_gray>\\<player></dark_gray></light_purple> <gray>what someone has<newline><light_purple>/pet fragments give|take|set <dark_gray>\\<player> \\<type> \\<amount></dark_gray></light_purple> <gray>change a balance<newline><light_purple>/pet fragments item <dark_gray>\\<player> \\<type> \\<amount></dark_gray></light_purple> <gray>hand over the items<newline><light_purple>/pet grant|revoke <dark_gray>\\<player> \\<pet></dark_gray></light_purple> <gray>give or remove a pet<newline><light_purple>/pet level <dark_gray>\\<player> \\<pet> \\<level></dark_gray></light_purple> <gray>set its level<newline><light_purple>/pet reload</light_purple> <gray>reload the files"
-  balance-set: "<prefix><light_purple><player></light_purple> <gray>now has <light_purple><amount></light_purple> <fragment><gray>."
-  items-given: "<prefix><gray>You gave <light_purple><amount></light_purple> <fragment> <gray>to <light_purple><player></light_purple>."
-  pet-granted: "<prefix><light_purple><player></light_purple> <gray>has <pet><gray>."
-  pet-revoked: "<prefix><light_purple><player></light_purple> <gray>no longer has <pet>."
-  level-set: "<prefix><pet> <gray>of <light_purple><player></light_purple> is now level <light_purple><level></light_purple>."
-  reloaded: "<prefix><gray>Files reloaded."
-  reload-failed: "<prefix><red>Some files have errors. Check the console."
-  view-title: "<prefix><light_purple><player></light_purple><gray>:"
-  view-pet: "<dark_gray>- <gray>pet <pet> <dark_gray>[<light_purple><level></light_purple>]"
+  balance-set: "<prefix> <green><player> now has <white><amount></white> <fragment>."
+  items-given: "<prefix> <green>You gave <white><amount></white> <fragment> to <player>."
+  pet-granted: "<prefix> <green><player> has the pet <white><pet></white>."
+  pet-revoked: "<prefix> <green><player> no longer has the pet <white><pet></white>."
+  level-set: "<prefix> <green><player>'s pet <white><pet></white> is now level <white><level></white>."
+  dismissed: "<prefix> <green>The pet of <white><player></white> has despawned."
+  opened: "<prefix> <green>You opened the pets menu for <white><player></white>."
+  list-title: "<prefix> <green>There are <white><count></white> pets:"
+  list-line: "  <gray>► <green><pet> <gray>(<id>)"
+  displayed: "<prefix> <green>Showing <white><pet></white>. <gray><italic>Remove it with /pet cleardisplays"
+  no-model: "<prefix> <red>BetterModel does not have the model of <pet>."
+  displays-cleared: "<prefix> <green>Removed <white><count></white> near displays."
+  reloaded: "<prefix> <green>Configuration reloaded."
+  reload-failed: "<prefix> <red>Some files have errors. Check the console."
+  view-title: "<prefix> <green><player>:"
+  view-pet: "  <gray>► Pet <white><pet></white> (<aqua>lvl <level></aqua>)"
 
 menu:
-  # Fragments needed for something. Takes <fragment>, <owned> and <needed>.
-  progress: " <dark_gray>✧ <fragment> <gray><owned>/<needed>"
-  progress-done: " <green>✔ <fragment> <green><owned>/<needed>"
-  previous: "<light_purple>« Previous"
-  next: "<light_purple>Next »"
-  back: "<light_purple>« Back"
-
-  collection:
-    title: "Pets"
-    level: "<gray>Level <light_purple><level></light_purple>/<max>"
-    abilities: "<gray>Abilities:"
-    ability: " <light_purple>✦ <white><ability>"
-    ability-locked: " <dark_gray>✦ <ability> (level <level>)"
-    cost: "<gray>To unlock it:"
-    free: "<gray>It's free!"
-    ready: "<green>Shift-click to unlock"
-    locked: "<red>You need more fragments"
-    summon: "<yellow>Click to bring it out"
-    dismiss: "<yellow>Click to put it away"
-    options: "<yellow>Right-click for more options"
-
-  pet:
-    title: "<pet>"
-    summon: "<green>Bring it out"
-    dismiss: "<red>Put it away"
-    sit: "<yellow>Wait here"
-    follow: "<green>Follow me"
-    ride: "<yellow>Ride"
-    rename: "<yellow>Rename"
-    skins: "<yellow>Skins"
-    level-up: "<light_purple>Level up to <level>"
-    level-up-hint: "<green>Shift-click to level up"
-    level-locked: "<red>You need more fragments"
-    max-level: "<light_purple>Maximum level"
-
-  skins:
-    title: "Skins"
-    default: "<white>Original"
-    in-use: "<green>In use"
-    use: "<yellow>Click to use"
-    ready: "<green>Shift-click to unlock"
-    locked: "<red>You need more fragments"
-    no-permission: "<red>You don't have access to this skin"
+  # What fills <abilities>, <fragments> and <status> in the menus.
+  no-abilities: "No abilities"
+  ability: "<ability>"
+  ability-locked: "<dark_gray><ability> (lvl <level>)"
+  progress: "<red><owned></red><white>/<needed> <fragment>"
+  progress-done: "<green><owned></green><white>/<needed> <fragment>"
+  original-skin: "Original"
+  status:
+    owned: " <red>► You already own this pet"
+    ready: " <green>► Click to unlock!"
+    locked: " <red>► You need more fragments"
+    in-use: " <green>► Your pet is wearing this skin!"
+    use: " <green>► You own this skin!"
+    no-permission: " <red>► You don't have access to this skin."

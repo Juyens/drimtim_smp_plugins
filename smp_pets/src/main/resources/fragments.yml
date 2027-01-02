@@ -13,64 +13,208 @@
 # An example with a head:
 #
 # dragon:
-#   name: "<red>Dragon fragment"
+#   name: "<aqua><bold>Dragon</bold> Fragment"
 #   lore: ["<gray>Right-click to redeem"]
 #   item:
 #     material: player_head
 #     texture: "http://textures.minecraft.net/texture/<hash>"
 
 duck:
-  name: "<yellow>Duck fragment"
+  name: "<aqua><bold>Duck</bold> Fragment"
   lore:
-    - "<gray>Right-click to redeem"
+    - "<gray>Right-click to redeem."
   item:
     material: feather
     glint: true
 
 cat:
-  name: "<gold>Cat fragment"
+  name: "<aqua><bold>Cat</bold> Fragment"
   lore:
-    - "<gray>Right-click to redeem"
+    - "<gray>Right-click to redeem."
   item:
     material: string
     glint: true
 
 fire:
-  name: "<red>Fire fragment"
+  name: "<aqua><bold>Fire</bold> Fragment"
   lore:
-    - "<gray>Right-click to redeem"
+    - "<gray>Right-click to redeem."
   item:
     material: blaze_powder
     glint: true
 
 ice:
-  name: "<aqua>Ice fragment"
+  name: "<aqua><bold>Ice</bold> Fragment"
   lore:
-    - "<gray>Right-click to redeem"
+    - "<gray>Right-click to redeem."
   item:
     material: prismarine_crystals
     glint: true
 
 air:
-  name: "<white>Air fragment"
+  name: "<aqua><bold>Air</bold> Fragment"
   lore:
-    - "<gray>Right-click to redeem"
+    - "<gray>Right-click to redeem."
   item:
     material: phantom_membrane
     glint: true
 
 nature:
-  name: "<green>Nature fragment"
+  name: "<aqua><bold>Nature</bold> Fragment"
   lore:
-    - "<gray>Right-click to redeem"
+    - "<gray>Right-click to redeem."
   item:
     material: glow_berries
     glint: true
 
 rock:
-  name: "<gray>Rock fragment"
+  name: "<aqua><bold>Rock</bold> Fragment"
   lore:
-    - "<gray>Right-click to redeem"
+    - "<gray>Right-click to redeem."
   item:
     material: flint
+    glint: true
+
+dog:
+  name: "<aqua><bold>Dog</bold> Fragment"
+  lore:
+    - "<gray>Right-click to redeem."
+  item:
+    material: bone
+    glint: true
+
+tiger:
+  name: "<aqua><bold>Tiger</bold> Fragment"
+  lore:
+    - "<gray>Right-click to redeem."
+  item:
+    material: orange_dye
+    glint: true
+
+raccoon:
+  name: "<aqua><bold>Raccoon</bold> Fragment"
+  lore:
+    - "<gray>Right-click to redeem."
+  item:
+    material: gray_dye
+    glint: true
+
+hippo:
+  name: "<aqua><bold>Hippo</bold> Fragment"
+  lore:
+    - "<gray>Right-click to redeem."
+  item:
+    material: lily_pad
+    glint: true
+
+giraffe:
+  name: "<aqua><bold>Giraffe</bold> Fragment"
+  lore:
+    - "<gray>Right-click to redeem."
+  item:
+    material: acacia_leaves
+    glint: true
+
+turtle:
+  name: "<aqua><bold>Turtle</bold> Fragment"
+  lore:
+    - "<gray>Right-click to redeem."
+  item:
+    material: turtle_scute
+    glint: true
+
+gorilla:
+  name: "<aqua><bold>Gorilla</bold> Fragment"
+  lore:
+    - "<gray>Right-click to redeem."
+  item:
+    material: black_dye
+    glint: true
+
+monkey:
+  name: "<aqua><bold>Monkey</bold> Fragment"
+  lore:
+    - "<gray>Right-click to redeem."
+  item:
+    material: cocoa_beans
+    glint: true
+
+dragon:
+  name: "<aqua><bold>Dragon</bold> Fragment"
+  lore:
+    - "<gray>Right-click to redeem."
+  item:
+    material: dragon_breath
+    glint: true
+
+wyvern:
+  name: "<aqua><bold>Wyvern</bold> Fragment"
+  lore:
+    - "<gray>Right-click to redeem."
+  item:
+    material: lapis_lazuli
+    glint: true
+
+raptor:
+  name: "<aqua><bold>Raptor</bold> Fragment"
+  lore:
+    - "<gray>Right-click to redeem."
+  item:
+    material: rabbit_foot
+    glint: true
+
+demon:
+  name: "<aqua><bold>Demon</bold> Fragment"
+  lore:
+    - "<gray>Right-click to redeem."
+  item:
+    material: nether_wart
+    glint: true
+
+robot:
+  name: "<aqua><bold>Robot</bold> Fragment"
+  lore:
+    - "<gray>Right-click to redeem."
+  item:
+    material: redstone
+    glint: true
+
+octopus:
+  name: "<aqua><bold>Octopus</bold> Fragment"
+  lore:
+    - "<gray>Right-click to redeem."
+  item:
+    material: ink_sac
+    glint: true
+
+racecar:
+  name: "<aqua><bold>Racecar</bold> Fragment"
+  lore:
+    - "<gray>Right-click to redeem."
+  item:
+    material: minecart
+    glint: true
+
+bear:
+  name: "<aqua><bold>Bear</bold> Fragment"
+  lore:
+    - "<gray>Right-click to redeem."
+  item:
+    material: honeycomb
+    glint: true
+
+reindeer:
+  name: "<aqua><bold>Reindeer</bold> Fragment"
+  lore:
+    - "<gray>Right-click to redeem."
+  item:
+    material: snowball
+    glint: true
+
+mammoth:
+  name: "<aqua><bold>Mammoth</bold> Fragment"
+  lore:
+    - "<gray>Right-click to redeem."
+  item:
+    material: bone_meal
     glint: true

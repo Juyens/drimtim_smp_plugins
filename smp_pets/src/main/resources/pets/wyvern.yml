@@ -1,0 +1,32 @@
+# Every option is explained in EXAMPLE.txt. Apply changes with /pet reload.
+
+name: "Wyvern"
+icon:
+  material: lapis_lazuli
+model: smp_wyvern
+scale: 0.8
+speed: 1.1
+mount: walk
+sounds:
+  ambient: entity.phantom.ambient
+  hurt: entity.phantom.hurt
+  volume: 0.4
+unlock:
+  wyvern: 30
+levels:
+  max: 19
+  cost: { wyvern: "3 + level" }
+
+abilities:
+  burning:
+    description: "25% chance to burn opponents for {(37 + level * 3) / 20}s"
+    trigger: [attack-player, attack-mob, defend-player, defend-mob]
+    chance: 25
+    cooldown: 5
+    effects:
+      - type: burn
+        ticks: 37 + level * 3
+        target: other
+      - type: particle
+        particle: soul_fire_flame
+        target: other

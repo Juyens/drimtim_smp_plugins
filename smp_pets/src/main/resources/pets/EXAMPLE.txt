@@ -1,0 +1,234 @@
+# An example with every option a pet can have. The plugin does not read this file.
+#
+# To make a pet, copy this into a new file such as pets/dragon.yml, keep what you need and
+# use /pet reload. The file name is the id of the pet: only a-z, 0-9 and _. If something is
+# wrong, that pet is left out and the console says which option and why.
+#
+# Only name, icon and model are required.
+
+# ----------------------------------------------------------------------- Looks
+
+# Without colors, the name takes the ones of each menu and message.
+# Texts use MiniMessage: https://docs.papermc.io/adventure/minimessage/format
+name: "Example"
+lore:
+  - "<gray>For menus that use <description>."
+
+# Same options as the items in fragments.yml: material, item-model, texture and glint.
+icon:
+  material: blaze_powder
+
+# A file in plugins/BetterModel/models, without the extension. BetterModel plays its
+# animations "idle", "walk" and "spawn" by itself. Clicking and riding the pet need a bone
+# called "hitbox" in the model.
+model: Troyis_fireElementalPet
+
+# A texture of the model, for models with several of them (group:name).
+# texture: "skin:summer"
+
+# Size. 1 is the size of the model.
+scale: 1
+
+# Blocks from the ground to its name. Without this it follows the height of the model.
+# name-height: 1.5
+
+# ------------------------------------------------------------------- Behaviour
+
+# Walking speed. 1 is normal.
+speed: 1
+
+# none, walk or fly.
+mount: none
+
+# Heard by everyone nearby. Names as in /playsound, and all of it is optional.
+sounds:
+  ambient: entity.blaze.ambient      # now and then
+  hurt: entity.blaze.hurt            # when someone hits it, which only pushes it
+  volume: 0.5
+  pitch: 1
+
+# ------------------------------------------------------------------- Fragments
+
+# What it takes to unlock it. Every type must exist in fragments.yml, and there can be more
+# than one. Without this section the pet is free.
+unlock:
+  fire: 30
+  rock: 5
+
+# What each level above the first takes, without skipping any.
+levels:
+  2: { fire: 10 }
+  3: { fire: 20 }
+
+# Or all at once, with a formula of the level being unlocked:
+# levels:
+#   max: 19
+#   cost: { fire: "3 + level" }
+
+# ----------------------------------------------------------------------- Skins
+
+# Other looks. Each one needs a name and a model, a texture or both.
+skins:
+  ice:
+    name: "Ice"
+    model: Troyis_iceElementalPet
+    # Without a cost it is free.
+    cost: { ice: 10 }
+    # Only for players with this permission (optional).
+    # permission: smppets.skin.ice
+    # Without an icon it uses the one of the pet.
+    icon: { material: prismarine_crystals }
+
+# ------------------------------------------------------------------- Abilities
+#
+# Numbers can be formulas, such as "40 + level * 10". They take + - * / %, comparisons
+# (< > <= >= == !=), && (and), || (or), ! (not), and these functions:
+#   min(a, b)  max(a, b)  random(a, b)  round(a)  floor(a)  ceil(a)  abs(a)
+#
+# Variables:
+#   level            level of the pet
+#   damage           damage of the hit that set it off
+#   combo            hits in a row, with less than 3 seconds between them
+#   health, max_health, food, y
+#   sneaking, sprinting, flying, gliding, in_water, burning
+#   night            1 at night, 0 by day
+#   other_health, other_max_health, other_distance    whoever the owner is fighting
+#
+# 20 ticks are one second.
+
+abilities:
+  # Any id, with a-z, 0-9 and _.
+  ignite:
+    # Shown in the menus. Formulas go in braces, and only "level" works in them.
+    description: "Sets enemies on fire for {2 + level * 0.5}s"
+
+    # When it happens. One, or several in a list:
+    #   passive             always on while the pet is out. Takes few effects, see below
+    #   repeating           once per second, or as often as the cooldown allows
+    #   summon              when the pet appears
+    #   attack-player  attack-mob  shoot-player  shoot-mob
+    #   defend-player  defend-mob  defend-projectile  block-with-shield
+    #   kill-player  kill-mob  death
+    #   fall-damage  fire-damage  explosion-damage  drown-damage  lightning-damage
+    #   other-damage        any other kind
+    #   mine                before a block breaks
+    #   block-drops         when it drops its items
+    #   eat  jump  sneak  walk  glide  teleport  swing  hold-item  item-break
+    #   right-click  right-click-entity  play-horn
+    #   shoot-bow  arrow-land
+    #   fish-cast  fish-bite  fish  hook-entity
+    #   command             when the owner writes what "command" says, such as: command: /roar
+    trigger: [attack-player, attack-mob]
+
+    # All of these are optional.
+    min-level: 1                 # level the pet needs
+    chance: 20 + level           # from 0 to 100
+    cooldown: 5                  # in seconds
+    condition: health > 4        # only if this is true
+    disabled-worlds: [spawn]
+
+    # What it does, in order. "target" is who receives it:
+    #   owner (default), other (whoever the owner is fighting),
+    #   nearby-mobs or nearby-players, which take a "radius" in blocks
+    effects:
+      - type: burn
+        ticks: 40 + level * 10
+        target: other
+      # Waits before the effects after it.
+      - type: wait
+        ticks: 10
+      - type: particle
+        particle: flame
+        target: nearby-mobs
+        radius: 3
+      # Plays an animation of the pet's model.
+      - type: animation
+        animation: interact
+
+  tough:
+    description: "You have {level} more hearts"
+    trigger: passive
+    effects:
+      - type: attribute
+        attribute: max_health
+        amount: level * 2
+
+# Every effect and its options. Those in (parentheses) can be left out.
+#
+# For passive abilities:
+#   potion           effect, (amplifier), (particles)
+#   attribute        attribute, amount, (operation: add_number, add_scalar or multiply_scalar_1)
+#   fly              lets the owner fly
+#   permission       permission
+#
+# For the rest:
+#   potion           effect, ticks, (amplifier), (particles)
+#   attribute        the same as above, with ticks
+#   cure             effect. Removes a potion effect
+#   heal             amount, in half hearts
+#   damage           amount
+#   bleed            ticks, (amount) each second
+#   burn             ticks
+#   freeze           ticks
+#   thaw
+#   extinguish
+#   lightning        (damage)
+#   explode          (power). Never breaks blocks
+#   tnt              (ticks), (power). Never breaks blocks
+#   projectile       projectile, (speed). Flies to the target, or where the owner looks
+#   arrow-rain       (amount), (damage)
+#   spawn-helpers    entity, (amount: up to 5), (ticks). Mobs that fight for the owner
+#   kill
+#   steal-health     amount
+#   steal-experience amount
+#   push, pull       (strength)
+#   launch           (up), (forward)
+#   blink            (distance). Moves forward, not through walls
+#   teleport-behind  moves the owner behind the target
+#   invulnerable     ticks
+#   disarm           moves what the target holds to their inventory
+#   remove-armor     the same, with a random piece of armor
+#   shuffle-hotbar
+#   blind-with-pumpkin  ticks
+#   disable-abilities   ticks. The pet of the target stops helping
+#   feed             (food), (saturation)
+#   air              ticks of breath
+#   experience       amount
+#   repair           amount, (slot: hand, off_hand, head, chest, legs or feet)
+#   repair-armor     amount
+#   give-item        material, (amount)
+#   drop-item        material, (amount)
+#   drop-head        the head of the target, if it has one
+#   consume-held-item
+#   open-crafting-table, open-ender-chest
+#   temporary-blocks replace, block, (radius), (ticks). Under the feet, to walk on water or lava
+#   particle         particle, (count), (spread)
+#   particle-line    particle. From the owner to the target
+#   firework         (color: "#ff5555")
+#   entity-effect    effect, such as hurt or villager_happy
+#   sound            sound, (volume), (pitch)
+#   message          text
+#   action-bar       text
+#   title            (title), (subtitle)
+#   broadcast        text, with <owner> and <other>, (permission)
+#   command          command, run by the console. {owner}, {target} and {level} are replaced
+#   player-command   command, run by the target
+#   animation        animation of the pet
+#   wait             ticks
+#
+# Only with some triggers, and never after a wait:
+#   change-damage    (multiply), (add)                 any with damage
+#   cancel-damage                                      any with damage
+#   ignore-armor     (percent)                         any with damage
+#   totem            (health). Survives the hit        any with damage
+#   cancel           stops what set it off             most of them
+#   multiply-drops   (multiply)                        block-drops or kill-mob
+#   smelt-drops                                        block-drops or kill-mob
+#   collect-drops    straight to the inventory         block-drops or kill-mob
+#   replant          ripe crops                        block-drops
+#   break-tree       (max)                             mine
+#   break-area       (radius: up to 3)                 mine
+#   keep-inventory   (experience: true)                death
+#   catch-time       (percent of the normal wait)      fish-cast
+#   auto-reel                                          fish-bite
+#   no-knockback                                       any with damage

@@ -1,6 +1,10 @@
 package dev.drimtim.smppets.config;
 
+import dev.drimtim.smppets.ability.Effects;
 import dev.drimtim.smppets.fragment.FragmentType;
+import dev.drimtim.smppets.menu.Layout;
+import dev.drimtim.smppets.menu.Layouts;
+import dev.drimtim.smppets.model.BundledModels;
 import dev.drimtim.smppets.pet.PetType;
 import java.io.IOException;
 import java.io.InputStream;
@@ -27,25 +31,35 @@ public final class Configuration {
     private static final String SETTINGS_FILE = "config.yml";
     private static final String MESSAGES_FILE = "messages.yml";
     private static final String FRAGMENTS_FILE = "fragments.yml";
+    private static final String MENUS_FOLDER = "menus";
     private static final String PETS_FOLDER = "pets";
     private static final String EXTENSION = ".yml";
 
+    /** Explains every option. It is not a .yml, so it is never loaded as a pet. */
+    private static final String EXAMPLE_FILE = PETS_FOLDER + "/EXAMPLE.txt";
+
     /** Copied the first time only, so deleting one of these pets is enough to get rid of it. */
-    private static final List<String> BUNDLED_PETS = List.of(
-            "duck", "cat", "fire_elemental", "ice_elemental", "air_elemental", "nature_elemental", "rock_elemental");
+    private static final List<String> BUNDLED_PETS = Stream.concat(
+            BundledModels.PETS.stream(),
+            Stream.of("duck", "cat", "fire_elemental", "ice_elemental", "air_elemental", "nature_elemental",
+                    "rock_elemental")).toList();
 
     private final Plugin plugin;
+    private final Effects effects;
     private Settings settings;
     private Messages messages;
+    private Layouts layouts;
     private Catalog catalog = Catalog.EMPTY;
 
     /** Starts with the defaults from the jar. Call {@link #reload()} to read the files. */
-    public Configuration(Plugin plugin) {
+    public Configuration(Plugin plugin, Effects effects) {
         this.plugin = plugin;
+        this.effects = effects;
         try {
             this.settings = Settings.from(bundled(SETTINGS_FILE));
             YamlConfiguration defaults = bundled(MESSAGES_FILE);
             this.messages = Messages.from(defaults, defaults);
+            this.layouts = readLayouts(this::bundled);
         } catch (IOException | InvalidConfigurationException | ConfigException e) {
             throw new IllegalStateException("The plugin jar is damaged", e);
         }
@@ -57,6 +71,10 @@ public final class Configuration {
 
     public Messages messages() {
         return messages;
+    }
+
+    public Layouts layouts() {
+        return layouts;
     }
 
     public Catalog catalog() {
@@ -73,6 +91,7 @@ public final class Configuration {
         Settings newSettings;
         Messages newMessages;
         Map<String, FragmentType> fragments;
+        Layouts newLayouts;
         String file = SETTINGS_FILE;
         try {
             newSettings = Settings.from(load(SETTINGS_FILE));
@@ -80,6 +99,8 @@ public final class Configuration {
             newMessages = Messages.from(load(MESSAGES_FILE), bundled(MESSAGES_FILE));
             file = FRAGMENTS_FILE;
             fragments = FragmentType.readAll(load(FRAGMENTS_FILE));
+            file = MENUS_FOLDER;
+            newLayouts = readLayouts(this::load);
         } catch (IOException | InvalidConfigurationException | ConfigException e) {
             plugin.getSLF4JLogger().error("{}: {}. Nothing was changed", file, e.getMessage());
             return false;
@@ -88,6 +109,7 @@ public final class Configuration {
         boolean complete = loadPets(fragments.keySet(), pets);
         settings = newSettings;
         messages = newMessages;
+        layouts = newLayouts;
         catalog = new Catalog(fragments, pets);
         plugin.getSLF4JLogger().info("Loaded {} pets and {} fragments", pets.size(), fragments.size());
         return complete;
@@ -97,6 +119,9 @@ public final class Configuration {
         Path folder = plugin.getDataPath().resolve(PETS_FOLDER);
         if (Files.notExists(folder)) {
             BUNDLED_PETS.forEach(pet -> plugin.saveResource(PETS_FOLDER + "/" + pet + EXTENSION, false));
+        }
+        if (Files.notExists(plugin.getDataPath().resolve(EXAMPLE_FILE))) {
+            plugin.saveResource(EXAMPLE_FILE, false);
         }
         List<Path> files;
         try (Stream<Path> found = Files.list(folder)) {
@@ -110,13 +135,37 @@ public final class Configuration {
             String name = file.getFileName().toString();
             String id = name.substring(0, name.length() - EXTENSION.length());
             try {
-                pets.put(id, PetType.read(id, read(file), fragments));
+                pets.put(id, PetType.read(id, read(file), fragments, effects));
             } catch (IOException | InvalidConfigurationException | ConfigException e) {
                 plugin.getSLF4JLogger().error("{}/{}: {}. This pet was left out", PETS_FOLDER, name, e.getMessage());
                 complete = false;
             }
         }
         return complete;
+    }
+
+    @FunctionalInterface
+    private interface Source {
+        YamlConfiguration read(String name) throws IOException, InvalidConfigurationException;
+    }
+
+    private static Layouts readLayouts(Source source)
+            throws IOException, InvalidConfigurationException, ConfigException {
+        return new Layouts(
+                readLayout(source, "main", "pet"),
+                readLayout(source, "pet"),
+                readLayout(source, "unlock", "pet"),
+                readLayout(source, "skins", "skin"),
+                readLayout(source, "levels", "unlocked", "locked"));
+    }
+
+    private static Layout readLayout(Source source, String name, String... entries)
+            throws IOException, InvalidConfigurationException, ConfigException {
+        try {
+            return Layout.from(source.read(MENUS_FOLDER + "/" + name + EXTENSION), List.of(entries));
+        } catch (ConfigException e) {
+            throw new ConfigException(name + EXTENSION + ": " + e.getMessage());
+        }
     }
 
     private YamlConfiguration load(String name) throws IOException, InvalidConfigurationException {

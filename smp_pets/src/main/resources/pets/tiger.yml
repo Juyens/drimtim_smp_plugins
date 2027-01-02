@@ -1,0 +1,30 @@
+# Every option is explained in EXAMPLE.txt. Apply changes with /pet reload.
+
+name: "Tiger"
+icon:
+  material: orange_dye
+model: smp_tiger
+scale: 0.9
+speed: 1.2
+mount: walk
+sounds:
+  ambient: entity.ocelot.ambient
+  hurt: entity.ocelot.hurt
+  volume: 0.5
+unlock:
+  tiger: 30
+levels:
+  max: 19
+  cost: { tiger: "3 + level" }
+
+abilities:
+  claws:
+    description: "{15 + level}% chance to make enemies bleed"
+    trigger: [attack-player, attack-mob]
+    chance: 15 + level
+    cooldown: 6
+    effects:
+      - type: bleed
+        ticks: 60
+        amount: 1
+        target: other

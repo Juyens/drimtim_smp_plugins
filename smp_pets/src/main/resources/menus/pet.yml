@@ -1,0 +1,63 @@
+# The options of the pet that is out. Opened by right-clicking it, or with /pet menu.
+# Apply changes with /pet reload. Texts are MiniMessage.
+#
+# items: the fixed buttons. Each one is a slot ('40') or several ('9-26'), and takes
+# material, item-model, texture, glint, name, lore and action. Actions: close, previous-page,
+# next-page, main-menu, pet-menu, unlock-menu, skins-menu, levels-menu, remove, ride, rename
+# and sit.
+#
+# It can use <pet>, <type>, <owner>, <level>, <max>, <abilities> and <description>.
+
+title: "<green><bold>Your Pet"
+size: 9
+
+items:
+  '0-8':
+    material: black_stained_glass_pane
+  '0':
+    material: diamond
+    action: levels-menu
+    name: "<green>Upgrade Your Pet"
+    lore:
+      - "<gray> ► Click here to start upgrading your pet."
+  '1':
+    material: saddle
+    action: ride
+    name: "<green>Ride Your Pet"
+    lore:
+      - "<gray> ► Click here to start riding your pet."
+  '2':
+    material: name_tag
+    action: rename
+    name: "<green>Rename Your Pet"
+    lore:
+      - "<gray> ► Click here to rename your pet."
+  '4':
+    material: book
+    name: "<green><pet>"
+    lore:
+      - " <gray>Information about your pet:"
+      - ""
+      - "<gray> ℹ Owner: <white><owner>"
+      - "<gray> ℹ Pet Type: <white><type>"
+      - "<gray> ℹ Pet Level: <white><level>"
+      - ""
+      - "<green> ⭐ Ability: <white><abilities>"
+  '6':
+    material: barrier
+    action: remove
+    name: "<green>Remove your pet"
+    lore:
+      - "<gray> ► Click here to remove your pet."
+  '7':
+    material: leather
+    action: skins-menu
+    name: "<green>Change how pet looks"
+    lore:
+      - "<gray> ► Select a different skin for this pet."
+  '8':
+    material: lead
+    action: sit
+    name: "<green>Sit/Unsit your pet"
+    lore:
+      - "<gray> ► Click here to sit/unsit your pet."

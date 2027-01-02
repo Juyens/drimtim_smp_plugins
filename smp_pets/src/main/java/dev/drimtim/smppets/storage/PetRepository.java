@@ -30,7 +30,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class PetRepository implements AutoCloseable {
 
-    private static final int SCHEMA_VERSION = 1;
+    private static final int SCHEMA_VERSION = 2;
 
     /** Far above any real use, and keeps repeated grants from overflowing. */
     public static final int MAX_FRAGMENTS = 1_000_000_000;
@@ -74,6 +74,11 @@ public final class PetRepository implements AutoCloseable {
             if (version == SCHEMA_VERSION) {
                 return;
             }
+            if (version == 1) {
+                statement.execute("ALTER TABLE pets ADD COLUMN borrowed INTEGER NOT NULL DEFAULT 0");
+                statement.execute("PRAGMA user_version = " + SCHEMA_VERSION);
+                return;
+            }
             statement.execute("""
                     CREATE TABLE IF NOT EXISTS players (
                         id     TEXT NOT NULL PRIMARY KEY,
@@ -98,6 +103,7 @@ public final class PetRepository implements AutoCloseable {
                         skin        TEXT,
                         name        TEXT,
                         unlocked_at INTEGER NOT NULL,
+                        borrowed    INTEGER NOT NULL DEFAULT 0,
                         PRIMARY KEY (player, pet)
                     )
                     """);
@@ -160,13 +166,13 @@ public final class PetRepository implements AutoCloseable {
 
     public Outcome unlock(UUID id, String pet, Cost cost) {
         return transaction(() -> {
-            if (level(id, pet) != null) {
+            if (owns(id, pet)) {
                 return outcome(Outcome.Status.OUTDATED, id);
             }
             if (!spend(id, cost, "unlock " + pet)) {
                 return outcome(Outcome.Status.NOT_ENOUGH_FRAGMENTS, id);
             }
-            insertPet(id, pet);
+            own(id, pet);
             return outcome(Outcome.Status.SUCCESS, id);
         });
     }
@@ -220,8 +226,16 @@ public final class PetRepository implements AutoCloseable {
     /** Gives a pet for free. Does nothing if the player already has it. */
     public OwnerData grant(UUID id, String pet) {
         return transaction(() -> {
+            own(id, pet);
+            return read(id);
+        });
+    }
+
+    /** Starts keeping the level and the looks of a pet that comes from a permission. */
+    public OwnerData borrow(UUID id, String pet) {
+        return transaction(() -> {
             if (level(id, pet) == null) {
-                insertPet(id, pet);
+                insertPet(id, pet, true);
             }
             return read(id);
         });
@@ -274,13 +288,14 @@ public final class PetRepository implements AutoCloseable {
                 row -> skins.computeIfAbsent(row.getString(1), pet -> new HashSet<>()).add(row.getString(2)), key);
 
         Map<String, OwnedPet> pets = new LinkedHashMap<>();
-        query("SELECT pet, level, skin, name FROM pets WHERE player = ? ORDER BY unlocked_at, pet",
+        query("SELECT pet, level, skin, name, borrowed FROM pets WHERE player = ? ORDER BY unlocked_at, pet",
                 row -> pets.put(row.getString(1), new OwnedPet(
                         row.getString(1),
                         row.getInt(2),
                         row.getString(3),
                         row.getString(4),
-                        Set.copyOf(skins.getOrDefault(row.getString(1), Set.of())))), key);
+                        Set.copyOf(skins.getOrDefault(row.getString(1), Set.of())),
+                        row.getInt(5) != 0)), key);
         return new OwnerData(id, profile.name(), Map.copyOf(fragments), pets, profile.active());
     }
 
@@ -324,8 +339,23 @@ public final class PetRepository implements AutoCloseable {
                 row -> row.getInt(1), id.toString(), pet, skin).isEmpty();
     }
 
-    private void insertPet(UUID id, String pet) {
-        update("INSERT INTO pets (player, pet, unlocked_at) VALUES (?, ?, ?)", id.toString(), pet, clock.millis());
+    private boolean owns(UUID id, String pet) {
+        return !query("SELECT 1 FROM pets WHERE player = ? AND pet = ? AND borrowed = 0",
+                row -> row.getInt(1), id.toString(), pet).isEmpty();
+    }
+
+    /** Keeps the level of a borrowed pet when it becomes theirs for good. */
+    private void own(UUID id, String pet) {
+        if (level(id, pet) == null) {
+            insertPet(id, pet, false);
+        } else {
+            update("UPDATE pets SET borrowed = 0 WHERE player = ? AND pet = ?", id.toString(), pet);
+        }
+    }
+
+    private void insertPet(UUID id, String pet, boolean borrowed) {
+        update("INSERT INTO pets (player, pet, unlocked_at, borrowed) VALUES (?, ?, ?, ?)",
+                id.toString(), pet, clock.millis(), borrowed ? 1 : 0);
     }
 
     private <T> T transaction(Supplier<T> work) {

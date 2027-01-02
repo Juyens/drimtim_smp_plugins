@@ -36,6 +36,10 @@ abstract class Menu implements InventoryHolder {
         draw();
     }
 
+    final boolean hasButton(int slot) {
+        return buttons.containsKey(slot);
+    }
+
     final void click(int slot, ClickType type) {
         Consumer<ClickType> button = buttons.get(slot);
         if (button != null) {

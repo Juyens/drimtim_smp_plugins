@@ -4,87 +4,72 @@ import static dev.drimtim.smppets.config.Messages.component;
 
 import dev.drimtim.smppets.config.MessageKey;
 import dev.drimtim.smppets.config.Messages;
+import dev.drimtim.smppets.fragment.Cost;
 import dev.drimtim.smppets.pet.PetService;
 import dev.drimtim.smppets.pet.PetSkin;
 import dev.drimtim.smppets.pet.PetType;
 import dev.drimtim.smppets.storage.OwnedPet;
 import dev.drimtim.smppets.storage.OwnerData;
-import java.util.ArrayList;
 import java.util.List;
-import net.kyori.adventure.text.Component;
-import org.bukkit.Material;
+import java.util.Objects;
 import org.bukkit.entity.Player;
+import org.jspecify.annotations.Nullable;
 
-/** The looks of one pet. The first one is always its own. */
-final class SkinsMenu extends Menu {
+/** The looks of the pet that is out. The first one is always its own. */
+final class SkinsMenu extends LayoutMenu {
 
-    private static final int ROWS = 5;
-    private static final int LAST_ROW = 36;
-    private static final int BACK = 40;
-
-    private final Menus menus;
     private final PetType type;
-    private final int page;
+    private final List<PetSkin> skins;
 
-    SkinsMenu(Menus menus, Player viewer, PetType type, int page) {
-        super(viewer, ROWS, menus.get(MessageKey.MENU_SKINS_TITLE, component("pet", Messages.format(type.name()))));
-        this.menus = menus;
+    SkinsMenu(Menus menus, Player viewer, PetType type) {
+        super(menus, viewer, menus.configuration().layouts().skins());
         this.type = type;
-        this.page = page;
+        boolean hide = menus.configuration().settings().hideLockedSkins();
+        this.skins = type.skins().values().stream()
+                .filter(skin -> !hide || PetService.hasPermission(viewer, skin))
+                .toList();
     }
 
     @Override
-    void draw() {
-        OwnerData data = menus.data(viewer());
-        OwnedPet owned = data.pets().get(type.id());
-        button(BACK, menus.item(Material.ARROW, MessageKey.MENU_BACK), click -> menus.openPet(viewer(), type));
+    Values buttonValues(OwnerData data) {
+        OwnedPet owned = menus().pet(viewer(), data, type);
+        return petValues(type, owned, owned == null ? 1 : owned.level());
+    }
+
+    @Override
+    int count(OwnerData data) {
+        return menus().pet(viewer(), data, type) != null ? skins.size() + 1 : 0;
+    }
+
+    @Override
+    void drawEntry(int slot, int index, OwnerData data) {
+        OwnedPet owned = menus().pet(viewer(), data, type);
         if (owned == null) {
             return;
         }
-        List<PetSkin> skins = List.copyOf(type.skins().values());
-        int total = skins.size() + 1;
-        for (int slot = 0; slot < LAST_ROW && page * LAST_ROW + slot < total; slot++) {
-            int index = page * LAST_ROW + slot;
-            if (index == 0) {
-                drawDefault(slot, owned);
-            } else {
-                drawSkin(slot, skins.get(index - 1), data, owned);
-            }
-        }
-        menus.addPages(this, LAST_ROW, page, Math.ceilDiv(total, LAST_ROW),
-                target -> menus.openSkins(viewer(), type, target));
+        PetSkin skin = index == 0 ? null : skins.get(index - 1);
+        Values values = petValues(type, owned, owned.level());
+        boolean paid = skin == null || PetService.canWear(viewer(), owned, skin);
+        withCost(values, data, skin == null || paid ? Cost.FREE : skin.cost());
+        values.tag(component("skin", skin == null
+                ? menus().get(MessageKey.MENU_ORIGINAL_SKIN)
+                : Messages.format(skin.name())));
+        values.tag(component("status", menus().get(status(data, owned, skin, paid))));
+        button(slot, item(layout().entry("skin"), skin == null ? type.icon() : skin.icon(), values),
+                click -> menus().service().chooseSkin(viewer(), type, skin));
     }
 
-    private void drawDefault(int slot, OwnedPet owned) {
-        boolean inUse = owned.skin() == null;
-        Component status = menus.get(inUse ? MessageKey.MENU_SKINS_IN_USE : MessageKey.MENU_SKINS_USE);
-        button(slot, type.icon().create(menus.get(MessageKey.MENU_SKINS_DEFAULT), List.of(status)), click -> {
-            if (!inUse) {
-                menus.service().chooseSkin(viewer(), type, null);
-            }
-        });
-    }
-
-    private void drawSkin(int slot, PetSkin skin, OwnerData data, OwnedPet owned) {
-        boolean inUse = skin.id().equals(owned.skin());
-        boolean wearable = PetService.canWear(viewer(), owned, skin);
-        List<Component> lore = new ArrayList<>();
-        if (inUse) {
-            lore.add(menus.get(MessageKey.MENU_SKINS_IN_USE));
-        } else if (wearable) {
-            lore.add(menus.get(MessageKey.MENU_SKINS_USE));
-        } else if (!PetService.hasPermission(viewer(), skin)) {
-            lore.add(menus.get(MessageKey.MENU_SKINS_NO_PERMISSION));
-        } else {
-            menus.addProgress(lore, data, skin.cost());
-            lore.add(menus.get(skin.cost().isCoveredBy(data.fragments())
-                    ? MessageKey.MENU_SKINS_READY
-                    : MessageKey.MENU_SKINS_LOCKED));
+    private MessageKey status(OwnerData data, OwnedPet owned, @Nullable PetSkin skin, boolean paid) {
+        String id = skin == null ? null : skin.id();
+        if (Objects.equals(id, owned.skin())) {
+            return MessageKey.MENU_STATUS_IN_USE;
         }
-        button(slot, skin.icon().create(Messages.format(skin.name()), lore), click -> {
-            if (!inUse && (wearable || click.isShiftClick())) {
-                menus.service().chooseSkin(viewer(), type, skin);
-            }
-        });
+        if (skin == null || paid) {
+            return MessageKey.MENU_STATUS_USE;
+        }
+        if (!PetService.hasPermission(viewer(), skin)) {
+            return MessageKey.MENU_STATUS_NO_PERMISSION;
+        }
+        return skin.cost().isCoveredBy(data.fragments()) ? MessageKey.MENU_STATUS_READY : MessageKey.MENU_STATUS_LOCKED;
     }
 }

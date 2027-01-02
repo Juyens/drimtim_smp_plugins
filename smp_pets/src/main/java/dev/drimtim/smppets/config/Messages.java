@@ -59,8 +59,8 @@ public final class Messages {
     }
 
     /** Formats text written by the server's staff in a configuration file. */
-    public static Component format(String text) {
-        return MINI_MESSAGE.deserialize(text);
+    public static Component format(String text, TagResolver... values) {
+        return MINI_MESSAGE.deserialize(text, values);
     }
 
     /** Formats the name a player gave a pet, where only colors mean anything. */

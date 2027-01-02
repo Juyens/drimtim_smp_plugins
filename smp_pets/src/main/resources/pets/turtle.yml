@@ -1,0 +1,29 @@
+# Every option is explained in EXAMPLE.txt. Apply changes with /pet reload.
+
+name: "Turtle"
+icon:
+  material: turtle_scute
+model: smp_turtle
+scale: 0.9
+speed: 0.7
+mount: walk
+sounds:
+  ambient: entity.turtle.ambient_land
+  hurt: entity.turtle.hurt
+  volume: 0.5
+unlock:
+  turtle: 30
+levels:
+  max: 19
+  cost: { turtle: "3 + level" }
+
+abilities:
+  shell:
+    description: "{10 + level}% chance to block a hit"
+    trigger: [defend-player, defend-mob]
+    chance: 10 + level
+    cooldown: 8
+    effects:
+      - type: cancel-damage
+      - type: sound
+        sound: item.shield.block

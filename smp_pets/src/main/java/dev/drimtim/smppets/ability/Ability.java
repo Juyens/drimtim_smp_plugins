@@ -5,11 +5,17 @@ import dev.drimtim.smppets.config.Yaml;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import org.bukkit.configuration.ConfigurationSection;
+import org.jspecify.annotations.Nullable;
 
-/** One ability of a pet, as written in its file. */
+/**
+ * One ability of a pet, as written in its file.
+ *
+ * @param command without the slash, for the trigger {@link Trigger#COMMAND}
+ */
 public record Ability(
         String id,
         Description description,
@@ -19,6 +25,7 @@ public record Ability(
         Expression cooldown,
         Expression condition,
         Set<String> disabledWorlds,
+        @Nullable String command,
         List<Step> steps) {
 
     /** One effect of the list, after the waits before it. */
@@ -26,19 +33,20 @@ public record Ability(
     }
 
     private static final Set<String> OPTIONS = Set.of(
-            "description", "trigger", "min-level", "chance", "cooldown", "condition", "disabled-worlds", "effects");
+            "description", "trigger", "min-level", "chance", "cooldown", "condition", "disabled-worlds", "command",
+            "effects");
 
     private static final int MAX_DELAY_TICKS = 20 * 60;
 
-    public static List<Ability> readAll(ConfigurationSection root) throws ConfigException {
+    public static List<Ability> readAll(ConfigurationSection root, Effects effects) throws ConfigException {
         List<Ability> abilities = new ArrayList<>();
         for (String id : root.getKeys(false)) {
-            abilities.add(read(Yaml.identifier(id, Yaml.path(root, id)), Yaml.section(root, id)));
+            abilities.add(read(Yaml.identifier(id, Yaml.path(root, id)), Yaml.section(root, id), effects));
         }
         return List.copyOf(abilities);
     }
 
-    private static Ability read(String id, ConfigurationSection section) throws ConfigException {
+    private static Ability read(String id, ConfigurationSection section, Effects effects) throws ConfigException {
         for (String key : section.getKeys(false)) {
             if (!OPTIONS.contains(key)) {
                 throw new ConfigException(Yaml.path(section, key) + " is not an option of abilities");
@@ -54,7 +62,8 @@ public record Ability(
                 formula(section, "cooldown", 0),
                 formula(section, "condition", 1),
                 Set.copyOf(section.getStringList("disabled-worlds")),
-                steps(section, triggers));
+                command(section, triggers),
+                steps(section, triggers, effects));
     }
 
     private static Set<Trigger> triggers(ConfigurationSection section) throws ConfigException {
@@ -74,6 +83,16 @@ public record Ability(
         return triggers;
     }
 
+    /** What the owner has to write, for the trigger of the same name. */
+    private static @Nullable String command(ConfigurationSection section, Set<Trigger> triggers)
+            throws ConfigException {
+        if (!triggers.contains(Trigger.COMMAND)) {
+            return null;
+        }
+        String command = Yaml.string(section, "command").toLowerCase(Locale.ROOT);
+        return command.startsWith("/") ? command.substring(1) : command;
+    }
+
     private static Expression formula(ConfigurationSection section, String key, double fallback)
             throws ConfigException {
         String text = Yaml.optional(section, key);
@@ -87,7 +106,7 @@ public record Ability(
         }
     }
 
-    private static List<Step> steps(ConfigurationSection section, Set<Trigger> triggers) throws ConfigException {
+    private static List<Step> steps(ConfigurationSection section, Set<Trigger> triggers, Effects effects) throws ConfigException {
         List<Step> steps = new ArrayList<>();
         int delay = 0;
         int index = 0;
@@ -98,7 +117,7 @@ public record Ability(
             if (type.equals("wait")) {
                 delay += waitTicks(config);
             } else {
-                steps.add(step(config, type, triggers, delay));
+                steps.add(step(config, type, triggers, delay, effects));
             }
             config.rejectUnknown();
         }
@@ -118,11 +137,11 @@ public record Ability(
                 + ", and passive abilities can't wait");
     }
 
-    private static Step step(EffectConfig config, String type, Set<Trigger> triggers, int delay)
+    private static Step step(EffectConfig config, String type, Set<Trigger> triggers, int delay, Effects effects)
             throws ConfigException {
-        Effect effect = Effects.create(type, config);
-        if (delay > 0 && effect instanceof Effects.ChangesDamage) {
-            throw new ConfigException(config.path("type") + ": " + type + " can't go after a wait, the hit is over by then");
+        Effect effect = effects.create(type, config);
+        if (delay > 0 && config.isImmediate()) {
+            throw new ConfigException(config.path("type") + ": " + type + " can't go after a wait, it is too late by then");
         }
         Target target = config.constant("target", Target.class, Target.OWNER);
         if (target == Target.OTHER && !triggers.stream().allMatch(Trigger::hasOther)) {
