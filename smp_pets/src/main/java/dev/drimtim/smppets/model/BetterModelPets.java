@@ -1,0 +1,118 @@
+package dev.drimtim.smppets.model;
+
+import java.util.Locale;
+import java.util.function.Consumer;
+import kr.toxicity.model.api.BetterModel;
+import kr.toxicity.model.api.animation.AnimationModifier;
+import kr.toxicity.model.api.bone.BoneTags;
+import kr.toxicity.model.api.bone.RenderedBone;
+import kr.toxicity.model.api.bukkit.platform.BukkitAdapter;
+import kr.toxicity.model.api.data.renderer.ModelRenderer;
+import kr.toxicity.model.api.event.hitbox.HitBoxDamagedEvent;
+import kr.toxicity.model.api.event.hitbox.HitBoxInteractAtEvent;
+import kr.toxicity.model.api.mount.MountControllers;
+import kr.toxicity.model.api.nms.HitBox;
+import kr.toxicity.model.api.texture.TextureIdentifier;
+import kr.toxicity.model.api.tracker.EntityTracker;
+import kr.toxicity.model.api.tracker.ModelScaler;
+import kr.toxicity.model.api.tracker.TrackerModifier;
+import kr.toxicity.model.api.tracker.TrackerUpdateAction;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Models drawn by BetterModel, which plays {@code idle}, {@code walk} and {@code spawn} on
+ * its own when a model has them.
+ */
+public final class BetterModelPets implements PetModels {
+
+    @Override
+    public @Nullable PetModel attach(LivingEntity body, Look look, Consumer<Player> onClick) {
+        ModelRenderer renderer = find(look.model());
+        if (renderer == null) {
+            return null;
+        }
+        EntityTracker tracker = renderer.create(
+                BukkitAdapter.adapt(body),
+                TrackerModifier.builder().damageTint(false).build(),
+                created -> {
+                    created.scaler(ModelScaler.value((float) look.scale()));
+                    if (look.texture() != null) {
+                        created.update(TrackerUpdateAction.texture(TextureIdentifier.of(look.texture())));
+                    }
+                });
+        tracker.listenHitBox(HitBoxInteractAtEvent.class, event -> {
+            event.setCancelled(true);
+            Player player = Bukkit.getPlayer(event.getWho().uuid());
+            if (player != null) {
+                onClick.accept(player);
+            }
+        });
+        tracker.listenHitBox(HitBoxDamagedEvent.class, event -> event.setCancelled(true));
+        return new Model(tracker);
+    }
+
+    /** BetterModel lowercases file names, so either spelling works in the pet files. */
+    private static @Nullable ModelRenderer find(String name) {
+        ModelRenderer exact = BetterModel.modelOrNull(name);
+        return exact != null ? exact : BetterModel.modelOrNull(name.toLowerCase(Locale.ROOT));
+    }
+
+    private record Model(EntityTracker tracker) implements PetModel {
+
+        @Override
+        public boolean isOpen() {
+            return !tracker.isClosed();
+        }
+
+        @Override
+        public double height() {
+            return tracker.height();
+        }
+
+        @Override
+        public void animate(String animation) {
+            tracker.animate(animation, AnimationModifier.DEFAULT_WITH_PLAY_ONCE);
+        }
+
+        @Override
+        public boolean mount(Player player, MountMode mode) {
+            HitBox seat = seat();
+            if (seat == null || mode == MountMode.NONE || seat.hasMountDriver()) {
+                return false;
+            }
+            // Models made for pets rarely have a seat, and riding works on any hitbox.
+            seat.mountController(mode == MountMode.FLY ? MountControllers.FLY : MountControllers.WALK);
+            seat.mount(BukkitAdapter.adapt(player));
+            return isMountedBy(player);
+        }
+
+        @Override
+        public void dismount(Player player) {
+            HitBox seat = seat();
+            if (seat != null) {
+                seat.dismount(BukkitAdapter.adapt(player));
+            }
+        }
+
+        @Override
+        public boolean isMountedBy(Player player) {
+            return tracker.registry().mountedHitBox().containsKey(player.getUniqueId());
+        }
+
+        @Override
+        public void close() {
+            tracker.close();
+        }
+
+        private @Nullable HitBox seat() {
+            RenderedBone bone = tracker.bone(candidate -> candidate.name().tagged(BoneTags.SEAT));
+            if (bone == null || bone.getHitBox() == null) {
+                bone = tracker.bone(candidate -> candidate.getHitBox() != null);
+            }
+            return bone == null ? null : bone.getHitBox();
+        }
+    }
+}

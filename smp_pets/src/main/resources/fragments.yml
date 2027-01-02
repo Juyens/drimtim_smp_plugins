@@ -1,0 +1,76 @@
+# The fragments players collect to unlock pets. Apply changes with /pet reload.
+#
+# The id of each one (duck, cat...) is what pets and commands use. Changing an id leaves
+# the fragments players already have without a type, so change the name instead.
+#
+# item:
+#   material: any item
+#   item-model: a model from the resource pack, such as "smp:duck_fragment" (optional)
+#   texture: the skin of a head, only with material: player_head. Takes the base64 value,
+#            the textures.minecraft.net address or its hash (optional)
+#   glint: true to make it shine (optional)
+#
+# An example with a head:
+#
+# dragon:
+#   name: "<red>Dragon fragment"
+#   lore: ["<gray>Right-click to redeem"]
+#   item:
+#     material: player_head
+#     texture: "http://textures.minecraft.net/texture/<hash>"
+
+duck:
+  name: "<yellow>Duck fragment"
+  lore:
+    - "<gray>Right-click to redeem"
+  item:
+    material: feather
+    glint: true
+
+cat:
+  name: "<gold>Cat fragment"
+  lore:
+    - "<gray>Right-click to redeem"
+  item:
+    material: string
+    glint: true
+
+fire:
+  name: "<red>Fire fragment"
+  lore:
+    - "<gray>Right-click to redeem"
+  item:
+    material: blaze_powder
+    glint: true
+
+ice:
+  name: "<aqua>Ice fragment"
+  lore:
+    - "<gray>Right-click to redeem"
+  item:
+    material: prismarine_crystals
+    glint: true
+
+air:
+  name: "<white>Air fragment"
+  lore:
+    - "<gray>Right-click to redeem"
+  item:
+    material: phantom_membrane
+    glint: true
+
+nature:
+  name: "<green>Nature fragment"
+  lore:
+    - "<gray>Right-click to redeem"
+  item:
+    material: glow_berries
+    glint: true
+
+rock:
+  name: "<gray>Rock fragment"
+  lore:
+    - "<gray>Right-click to redeem"
+  item:
+    material: flint
+    glint: true

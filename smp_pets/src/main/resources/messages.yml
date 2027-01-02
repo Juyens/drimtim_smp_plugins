@@ -1,0 +1,102 @@
+# SMPPets messages, in MiniMessage format: https://docs.papermc.io/adventure/minimessage/format
+# Apply changes with /pet reload. Words in <angle brackets> such as <player> are filled in
+# by the plugin, and <prefix> works in every message. A message set to "" is not sent.
+# If a message is missing here, the default one is used.
+
+prefix: "<dark_gray>[<light_purple>✧</light_purple>]</dark_gray> "
+
+error:
+  storage: "<prefix><red>Something went wrong. Try again, and tell staff if it keeps happening."
+  loading: "<prefix><gray>Your pets are still loading, try again in a moment."
+  no-such-pet: "<prefix><red>There is no pet called <pet>."
+  no-such-fragment: "<prefix><red>There is no fragment called <fragment>."
+  no-such-player: "<prefix><red><player> has never joined, or is offline."
+  not-owned: "<prefix><red>That pet is not unlocked."
+  no-active-pet: "<prefix><red>You have no pet out. Choose one with /pet."
+  bad-world: "<prefix><red>Pets are not allowed in this world."
+  cannot-ride: "<prefix><red>You can't ride this pet right now."
+  no-permission: "<prefix><red>You don't have permission for that."
+
+pet:
+  # Shown over the pet. Also takes <owner>.
+  label: "<pet> <dark_gray>[<light_purple><level></light_purple>]"
+  summoned: "<prefix><pet> <gray>is with you."
+  dismissed: "<prefix><gray>Your pet went to rest."
+  sitting: "<prefix><gray>Your pet will wait here."
+  following: "<prefix><gray>Your pet follows you again."
+  unlocked: "<prefix><gray>You unlocked <pet>! Bring it out with <light_purple>/pet</light_purple>."
+  leveled-up: "<prefix><pet> <gray>is now level <light_purple><level></light_purple>!"
+  skin-changed: "<prefix><gray>Your pet has a new look."
+  skin-unlocked: "<prefix><gray>You unlocked the skin <skin>!"
+  not-enough: "<prefix><red>You don't have enough fragments."
+  renamed: "<prefix><gray>Your pet is now called <pet>."
+  name-reset: "<prefix><gray>Your pet has its own name again."
+  name-too-long: "<prefix><red>Names must have from 1 to <max> characters."
+  name-blocked: "<prefix><red>Choose another name."
+  rename-prompt: "<prefix><gray>Click here and write the new name after <light_purple>/pet rename</light_purple>."
+  max-level: "<prefix><gray>Your pet is already at the maximum level."
+
+fragments:
+  redeemed: "<prefix><gray>+<light_purple><amount></light_purple> <fragment><gray>. You have <light_purple><balance></light_purple>."
+  received: "<prefix><gray>You received <light_purple><amount></light_purple> <fragment><gray>."
+  title: "<prefix><gray>Your fragments:"
+  line: "<dark_gray>- <fragment><gray>: <light_purple><amount>"
+  empty: "<dark_gray>- none yet"
+  unknown-item: "<prefix><red>This fragment is no longer used. Show it to staff."
+
+admin:
+  help: "<prefix><gray>Manage pets:<newline><light_purple>/pet fragments view <dark_gray>\\<player></dark_gray></light_purple> <gray>what someone has<newline><light_purple>/pet fragments give|take|set <dark_gray>\\<player> \\<type> \\<amount></dark_gray></light_purple> <gray>change a balance<newline><light_purple>/pet fragments item <dark_gray>\\<player> \\<type> \\<amount></dark_gray></light_purple> <gray>hand over the items<newline><light_purple>/pet grant|revoke <dark_gray>\\<player> \\<pet></dark_gray></light_purple> <gray>give or remove a pet<newline><light_purple>/pet level <dark_gray>\\<player> \\<pet> \\<level></dark_gray></light_purple> <gray>set its level<newline><light_purple>/pet reload</light_purple> <gray>reload the files"
+  balance-set: "<prefix><light_purple><player></light_purple> <gray>now has <light_purple><amount></light_purple> <fragment><gray>."
+  items-given: "<prefix><gray>You gave <light_purple><amount></light_purple> <fragment> <gray>to <light_purple><player></light_purple>."
+  pet-granted: "<prefix><light_purple><player></light_purple> <gray>has <pet><gray>."
+  pet-revoked: "<prefix><light_purple><player></light_purple> <gray>no longer has <pet>."
+  level-set: "<prefix><pet> <gray>of <light_purple><player></light_purple> is now level <light_purple><level></light_purple>."
+  reloaded: "<prefix><gray>Files reloaded."
+  reload-failed: "<prefix><red>Some files have errors. Check the console."
+  view-title: "<prefix><light_purple><player></light_purple><gray>:"
+  view-pet: "<dark_gray>- <gray>pet <pet> <dark_gray>[<light_purple><level></light_purple>]"
+
+menu:
+  # Fragments needed for something. Takes <fragment>, <owned> and <needed>.
+  progress: " <dark_gray>✧ <fragment> <gray><owned>/<needed>"
+  progress-done: " <green>✔ <fragment> <green><owned>/<needed>"
+  previous: "<light_purple>« Previous"
+  next: "<light_purple>Next »"
+  back: "<light_purple>« Back"
+
+  collection:
+    title: "Pets"
+    level: "<gray>Level <light_purple><level></light_purple>/<max>"
+    abilities: "<gray>Abilities:"
+    ability: " <light_purple>✦ <white><ability>"
+    ability-locked: " <dark_gray>✦ <ability> (level <level>)"
+    cost: "<gray>To unlock it:"
+    free: "<gray>It's free!"
+    ready: "<green>Shift-click to unlock"
+    locked: "<red>You need more fragments"
+    summon: "<yellow>Click to bring it out"
+    dismiss: "<yellow>Click to put it away"
+    options: "<yellow>Right-click for more options"
+
+  pet:
+    title: "<pet>"
+    summon: "<green>Bring it out"
+    dismiss: "<red>Put it away"
+    sit: "<yellow>Wait here"
+    follow: "<green>Follow me"
+    ride: "<yellow>Ride"
+    rename: "<yellow>Rename"
+    skins: "<yellow>Skins"
+    level-up: "<light_purple>Level up to <level>"
+    level-up-hint: "<green>Shift-click to level up"
+    level-locked: "<red>You need more fragments"
+    max-level: "<light_purple>Maximum level"
+
+  skins:
+    title: "Skins"
+    default: "<white>Original"
+    in-use: "<green>In use"
+    use: "<yellow>Click to use"
+    ready: "<green>Shift-click to unlock"
+    locked: "<red>You need more fragments"
+    no-permission: "<red>You don't have access to this skin"

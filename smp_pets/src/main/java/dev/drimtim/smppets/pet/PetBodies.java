@@ -1,0 +1,74 @@
+package dev.drimtim.smppets.pet;
+
+import org.bukkit.Color;
+import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.entity.Display;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Pig;
+import org.bukkit.entity.TextDisplay;
+import org.bukkit.event.entity.CreatureSpawnEvent;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.Plugin;
+
+/**
+ * Creates the real entities behind a pet: a mob that walks, which the model covers, and the
+ * text with its name. Neither is saved with the world, so none is left over after a crash.
+ */
+public final class PetBodies {
+
+    private static final double BASE_SPEED = 0.25;
+    private static final double PATH_RANGE = 48;
+
+    private final NamespacedKey key;
+
+    public PetBodies(Plugin plugin) {
+        this.key = new NamespacedKey(plugin, "pet");
+    }
+
+    public boolean isPet(Entity entity) {
+        return entity.getPersistentDataContainer().has(key, PersistentDataType.BOOLEAN);
+    }
+
+    Pig spawnBody(Location location, double speed) {
+        return location.getWorld().spawn(location, Pig.class, CreatureSpawnEvent.SpawnReason.CUSTOM, false, body -> {
+            mark(body);
+            body.setInvisible(true);
+            body.setSilent(true);
+            body.setInvulnerable(true);
+            body.setCollidable(false);
+            body.setRemoveWhenFarAway(false);
+            body.setCanPickupItems(false);
+            body.setAdult();
+            body.setBreed(false);
+            body.getServer().getMobGoals().removeAllGoals(body);
+            body.getPathfinder().setCanFloat(true);
+            base(body, Attribute.MOVEMENT_SPEED, BASE_SPEED * speed);
+            base(body, Attribute.FOLLOW_RANGE, PATH_RANGE);
+            base(body, Attribute.STEP_HEIGHT, 1);
+        });
+    }
+
+    TextDisplay spawnLabel(Location location) {
+        return location.getWorld().spawn(location, TextDisplay.class, label -> {
+            mark(label);
+            label.setBillboard(Display.Billboard.CENTER);
+            label.setBackgroundColor(Color.fromARGB(0));
+            label.setShadowed(true);
+        });
+    }
+
+    private void mark(Entity entity) {
+        entity.setPersistent(false);
+        entity.getPersistentDataContainer().set(key, PersistentDataType.BOOLEAN, true);
+    }
+
+    private static void base(Pig body, Attribute attribute, double value) {
+        AttributeInstance instance = body.getAttribute(attribute);
+        if (instance != null) {
+            instance.setBaseValue(value);
+        }
+    }
+}

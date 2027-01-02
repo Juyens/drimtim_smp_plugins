@@ -1,0 +1,46 @@
+# The name of this file is the id of the pet, used in commands and in the database.
+# Apply changes with /pet reload. Every option is explained in the README.
+
+name: "<red>Fire Elemental"
+lore:
+  - "<gray>Warm to the touch. Too warm."
+icon:
+  material: blaze_powder
+
+# The file in plugins/BetterModel/models, without the extension.
+model: Troyis_fireElementalPet
+
+# Fragments needed to unlock it. More than one type can be listed.
+unlock:
+  fire: 30
+
+# Fragments needed for each level above the first.
+levels:
+  2: { fire: 10 }
+  3: { fire: 15 }
+  4: { fire: 20 }
+  5: { fire: 30 }
+
+abilities:
+  ignite:
+    description: "Sets enemies on fire for {2 + level * 0.5}s"
+    trigger: [attack-player, attack-mob]
+    chance: 20 + level
+    cooldown: 5
+    effects:
+      - type: burn
+        ticks: 40 + level * 10
+        target: other
+      - type: particle
+        particle: flame
+        target: other
+      - type: animation
+        animation: interact
+
+  fireproof:
+    description: "Takes {min(20 + level * 5, 80)}% less damage from fire"
+    trigger: fire-damage
+    min-level: 3
+    effects:
+      - type: change-damage
+        multiply: 1 - min(20 + level * 5, 80) / 100

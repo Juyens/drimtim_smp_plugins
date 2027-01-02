@@ -1,0 +1,65 @@
+name: "<gold>Cat"
+lore:
+  - "<gray>It chose you, not the other way around."
+icon:
+  material: string
+model: christmas_cat_black
+speed: 1.2
+unlock:
+  cat: 25
+levels:
+  2: { cat: 5 }
+  3: { cat: 10 }
+  4: { cat: 15 }
+  5: { cat: 25 }
+
+abilities:
+  night_eyes:
+    description: "You see in the dark while sneaking"
+    trigger: passive
+    condition: sneaking
+    min-level: 3
+    effects:
+      - type: potion
+        effect: night_vision
+
+  nine_lives:
+    description: "{5 + level}% chance to avoid a fatal hit"
+    trigger: [defend-player, defend-mob, fall-damage]
+    condition: damage >= health
+    chance: 5 + level
+    cooldown: 300
+    effects:
+      - type: cancel-damage
+      - type: invulnerable
+        ticks: 20
+      - type: sound
+        sound: item.totem.use
+        volume: 0.5
+
+skins:
+  elf:
+    name: "<white>Elf"
+    model: christmas_cat_elf
+    cost: { cat: 15 }
+    icon: { material: lime_wool }
+  gift:
+    name: "<white>Gift"
+    model: christmas_cat_gift
+    cost: { cat: 15 }
+    icon: { material: red_wool }
+  nutcracker:
+    name: "<white>Nutcracker"
+    model: christmas_cat_nutcracker
+    cost: { cat: 15 }
+    icon: { material: note_block }
+  snowman:
+    name: "<white>Snowman"
+    model: christmas_cat_snowman
+    cost: { cat: 15 }
+    icon: { material: snowball }
+  sugarcane:
+    name: "<white>Candy cane"
+    model: christmas_cat_sugarcane
+    cost: { cat: 15 }
+    icon: { material: sugar_cane }
