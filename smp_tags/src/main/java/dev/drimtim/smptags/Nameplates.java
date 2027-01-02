@@ -89,12 +89,13 @@ final class Nameplates {
             name = AdventureHelper.legacyToMiniMessage(name);
         }
         float width = plugin.getAdvanceManager().getLineAdvance(name);
-        // The image is drawn first and the name goes back over it. Without the shadow
-        // override, buttons would draw a dark copy of the image behind it.
+        // The image is drawn first and the name goes back over it. Buttons add a shadow that
+        // the tag doesn't have over a head, and it makes dark names impossible to read.
         return MiniMessage.miniMessage().deserialize("<shadow:#00000000><white>"
                 + AdventureHelper.surroundWithNameplatesFont(nameplate.createImagePrefix(width, 0, 0))
-                + "</white></shadow><white>" + name + "</white>"
-                + AdventureHelper.surroundWithNameplatesFont(nameplate.createImageSuffix(width, 0, 0)));
+                + "</white><white>" + name + "</white>"
+                + AdventureHelper.surroundWithNameplatesFont(nameplate.createImageSuffix(width, 0, 0))
+                + "</shadow>");
     }
 
     private static @Nullable CNPlayer user(Player player) {

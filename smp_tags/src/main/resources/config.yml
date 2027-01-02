@@ -3,9 +3,7 @@
 # The menu has as many pages as needed.
 menu:
   columns: 3
-  rows: 4
-  # Width of each tag's button. A name that doesn't fit scrolls sideways.
-  button-width: 150
+  rows: 5
 
 # Every tag in CustomNameplates/contents/nameplates shows up in the menu on its own.
 # A tag without a price here costs default-price.

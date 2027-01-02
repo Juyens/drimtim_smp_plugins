@@ -11,6 +11,12 @@ import org.bukkit.plugin.java.JavaPlugin;
 /** Entry point: builds the pieces and connects them to the server. */
 public final class SmpTagsPlugin extends JavaPlugin {
 
+    /** Comes before CustomNameplates is enabled, which is when it reads its images. */
+    @Override
+    public void onLoad() {
+        Decorations.install(this, nameplatesFolder());
+    }
+
     @Override
     public void onEnable() {
         Configuration configuration = new Configuration(this);
@@ -26,13 +32,16 @@ public final class SmpTagsPlugin extends JavaPlugin {
         }
 
         Executor mainThread = getServer().getScheduler().getMainThreadExecutor(this);
-        Path nameplatesFolder = getDataPath().resolveSibling("CustomNameplates");
-        Nameplates nameplates = new Nameplates(nameplatesFolder, getSLF4JLogger());
+        Nameplates nameplates = new Nameplates(nameplatesFolder(), getSLF4JLogger());
         Permissions permissions = new Permissions(luckPerms);
         Shop shop = new Shop(economy, permissions, mainThread, getSLF4JLogger());
         TagsMenu menu = new TagsMenu(configuration, nameplates, permissions, shop, mainThread, getSLF4JLogger());
         TagsCommand command = new TagsCommand(configuration, menu);
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event ->
                 event.registrar().register(command.build(), "Preview, buy and equip tags", List.of()));
+    }
+
+    private Path nameplatesFolder() {
+        return getDataPath().resolveSibling("CustomNameplates");
     }
 }

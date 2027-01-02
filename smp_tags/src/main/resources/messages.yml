@@ -14,23 +14,28 @@ chat:
 
 menu:
   title: "Tags"
-  # Also takes <page> and <pages>.
-  header: "<#e6aa32>Balance: $<balance></#e6aa32>   <gray>Page <page>/<pages>"
-  # Only one page.
-  header-single: "<#e6aa32>Balance: $<balance>"
-  # <tag> is the tag with the player's name. The spaces keep it centered.
+  balance: "<#a1a1a1>Balance: <#e6aa32>$<balance>"
+  # This one and the links below only show up when there is more than one page.
+  page: "<#a1a1a1>Page <white><page>/<pages>"
+  # <tag> is the tag with the player's name.
   tag: "<tag>"
-  tag-equipped: "    <tag>  <#32e632>✔"
-  # Fills the gaps of the last row.
-  soon: "<dark_gray>Coming soon"
-  previous: "← Previous page"
-  previous-none: "<dark_gray>← Previous page"
-  next: "Next page →"
-  next-none: "<dark_gray>Next page →"
-  bubbles-on: "Bubbles: <#32e632>On"
-  bubbles-off: "Bubbles: <#e63232>Off"
+  previous: "<white>← Previous page"
+  previous-none: "<#8a8a8a>← Previous page"
+  next: "<white>Next page →"
+  next-none: "<#8a8a8a>Next page →"
+  bubbles-on: "<white>Bubbles: <#32e632>On"
+  bubbles-off: "<white>Bubbles: <#e63232>Off"
 
-# Shown when the mouse is over a button. The tags take <name>, <price> and <missing>.
+# Colors of the boxes around those texts, as a name or as "#RRGGBB".
+border:
+  balance: "#e6aa32"
+  page: "#a1a1a1"
+  bubbles-on: "#32e632"
+  bubbles-off: "#e63232"
+  link: "white"
+  link-none: "#5a5a5a"
+
+# Shown when the mouse is over a tag or the bubbles. The tags take <name>, <price> and <missing>.
 tooltip:
   buy:
     - "<#e6e632><b>Tag:</b> <white><name>"
