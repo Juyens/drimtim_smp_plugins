@@ -1,0 +1,26 @@
+# SMPTags settings. Apply changes with /tags reload.
+
+# The menu has as many pages as needed.
+menu:
+  columns: 3
+  rows: 4
+  # Width of each tag's button. A name that doesn't fit scrolls sideways.
+  button-width: 150
+
+# Every tag in CustomNameplates/contents/nameplates shows up in the menu on its own.
+# A tag without a price here costs default-price.
+default-price: 5000
+prices:
+  banner: 1000
+  egg: 1000
+  rabbit: 1000
+  sign: 1000
+  enter: 5000
+  game: 5000
+  halloween: 5000
+  panda: 5000
+  trident: 5000
+  xmas: 5000
+  angel: 15000
+  hutao: 15000
+  starsky: 15000
