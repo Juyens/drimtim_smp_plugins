@@ -7,10 +7,6 @@ model: smp_giraffe
 scale: 0.7
 speed: 1.1
 mount: walk
-sounds:
-  ambient: entity.llama.ambient
-  hurt: entity.llama.hurt
-  volume: 0.5
 unlock:
   giraffe: 30
 levels:

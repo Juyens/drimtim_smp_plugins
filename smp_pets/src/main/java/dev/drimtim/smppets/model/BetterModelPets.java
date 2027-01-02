@@ -21,6 +21,7 @@ import kr.toxicity.model.api.tracker.ModelScaler;
 import kr.toxicity.model.api.tracker.TrackerModifier;
 import kr.toxicity.model.api.tracker.TrackerUpdateAction;
 import org.bukkit.Bukkit;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
@@ -112,7 +113,17 @@ public final class BetterModelPets implements PetModels {
 
         @Override
         public boolean isMountedBy(Player player) {
-            return tracker.registry().mountedHitBox().containsKey(player.getUniqueId());
+            // BetterModel's own list of riders forgets to remove whoever gets off by sneaking.
+            HitBox seat = player.isInsideVehicle() ? seat() : null;
+            return seat != null && seat.hasMountDriver();
+        }
+
+        @Override
+        public boolean isPart(Entity entity) {
+            // Each hitbox is an entity that carries another one, and players can aim at both.
+            Entity carrier = entity.getVehicle();
+            return tracker.registry().hitBoxes().stream().anyMatch(box -> box.uuid().equals(entity.getUniqueId())
+                    || carrier != null && box.uuid().equals(carrier.getUniqueId()));
         }
 
         @Override

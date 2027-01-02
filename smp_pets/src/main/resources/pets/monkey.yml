@@ -7,10 +7,6 @@ model: smp_monkey
 scale: 0.65
 speed: 1.2
 mount: walk
-sounds:
-  ambient: entity.parrot.ambient
-  hurt: entity.parrot.hurt
-  volume: 0.4
 unlock:
   monkey: 30
 levels:

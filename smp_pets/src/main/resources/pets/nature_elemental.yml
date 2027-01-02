@@ -5,9 +5,6 @@ icon:
   material: glow_berries
 model: Troyis_natureElementalPet
 mount: walk
-sounds:
-  ambient: entity.allay.ambient_without_item
-  hurt: entity.allay.hurt
 unlock:
   nature: 30
 levels:

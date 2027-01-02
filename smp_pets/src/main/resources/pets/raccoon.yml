@@ -7,10 +7,6 @@ model: smp_raccoon
 scale: 0.8
 speed: 1.1
 mount: walk
-sounds:
-  ambient: entity.fox.sniff
-  hurt: entity.fox.hurt
-  volume: 0.5
 unlock:
   raccoon: 30
 levels:

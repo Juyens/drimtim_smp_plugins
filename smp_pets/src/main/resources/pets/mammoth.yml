@@ -7,10 +7,6 @@ model: smp_mammoth
 scale: 0.8
 speed: 0.9
 mount: walk
-sounds:
-  ambient: entity.ravager.ambient
-  hurt: entity.ravager.hurt
-  volume: 0.3
 unlock:
   mammoth: 30
 levels:

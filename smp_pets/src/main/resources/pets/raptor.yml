@@ -7,10 +7,6 @@ model: smp_raptor
 scale: 0.8
 speed: 1.3
 mount: walk
-sounds:
-  ambient: entity.ravager.ambient
-  hurt: entity.ravager.hurt
-  volume: 0.3
 unlock:
   raptor: 30
 levels:

@@ -6,8 +6,6 @@ icon:
 model: Troyis_rockElementalPet
 speed: 0.9
 mount: walk
-sounds:
-  hurt: entity.iron_golem.hurt
 unlock:
   rock: 30
 levels:

@@ -5,9 +5,6 @@ icon:
   material: prismarine_crystals
 model: Troyis_iceElementalPet
 mount: walk
-sounds:
-  ambient: entity.snow_golem.ambient
-  hurt: entity.snow_golem.hurt
 unlock:
   ice: 30
 levels:

@@ -7,10 +7,6 @@ model: smp_octopus
 scale: 0.75
 speed: 0.9
 mount: walk
-sounds:
-  ambient: entity.squid.ambient
-  hurt: entity.squid.hurt
-  volume: 0.5
 unlock:
   octopus: 30
 levels:

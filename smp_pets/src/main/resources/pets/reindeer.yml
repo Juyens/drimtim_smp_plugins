@@ -7,10 +7,6 @@ model: smp_reindeer
 scale: 0.7
 speed: 1.2
 mount: walk
-sounds:
-  ambient: entity.goat.ambient
-  hurt: entity.goat.hurt
-  volume: 0.4
 unlock:
   reindeer: 30
 levels:

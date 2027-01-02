@@ -26,6 +26,7 @@ import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Pig;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
@@ -84,11 +85,9 @@ public final class ActivePets {
         });
     }
 
-    void punch(UUID owner, Player attacker) {
-        ActivePet pet = pets.get(owner);
-        if (pet != null) {
-            pet.punch(attacker);
-        }
+    /** Whether an entity belongs to the model of any pet. */
+    boolean isModel(Entity entity) {
+        return pets.values().stream().anyMatch(pet -> pet.isPart(entity));
     }
 
     /** @param onClick receives each owner who clicks their own pet */

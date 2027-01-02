@@ -74,7 +74,7 @@ and can be copied to start a new one.
 | `scale`, `speed` | 1 is normal |
 | `name-height` | Blocks from the ground to its name. Follows the model by default |
 | `mount` | `none`, `walk` or `fly` |
-| `sounds` | `ambient`, `hurt`, `volume` and `pitch` |
+| `ambient-sound` | Heard now and then. Pets are silent without it |
 | `unlock` | Fragments to unlock it. Leave it out to make it free |
 | `levels` | Fragments for each level from 2 up, or `max` and a `cost` formula |
 | `skins` | Other looks, each with `name`, `model` or `texture`, `cost`, `permission` and `icon` |

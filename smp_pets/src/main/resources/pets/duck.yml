@@ -5,9 +5,6 @@ icon:
   material: feather
 model: rduck_original
 mount: walk
-sounds:
-  ambient: entity.chicken.ambient
-  hurt: entity.chicken.hurt
 unlock:
   duck: 20
 levels:

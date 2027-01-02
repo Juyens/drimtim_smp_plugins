@@ -7,10 +7,6 @@ model: smp_hippo
 scale: 0.8
 speed: 0.9
 mount: walk
-sounds:
-  ambient: entity.hoglin.ambient
-  hurt: entity.hoglin.hurt
-  volume: 0.4
 unlock:
   hippo: 30
 levels:
