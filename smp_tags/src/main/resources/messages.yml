@@ -1,0 +1,79 @@
+# SMPTags messages, in MiniMessage format: https://docs.papermc.io/adventure/minimessage/format
+# Apply changes with /tags reload. Words in <angle brackets> such as <price> are filled in
+# by the plugin, and <prefix> works in every message. A chat message set to "" is not sent.
+# If a message is missing here, the default one is used. Any of them can be a list of lines.
+
+prefix: "<dark_gray>[<light_purple>✧</light_purple>]</dark_gray> "
+
+chat:
+  loading: "<prefix><gray>Your tags are still loading, try again in a moment."
+  failed: "<prefix><red>Something went wrong and you were not charged. Try again, and tell staff if it keeps happening."
+  bought: "<prefix><gray>You bought the tag <white><name></white>!"
+  reloaded: "<prefix><gray>Files reloaded."
+  reload-failed: "<prefix><red>A file has a mistake, so nothing changed. The console has the details."
+
+menu:
+  title: "Tags"
+  # Also takes <page> and <pages>.
+  header: "<#e6aa32>Balance: $<balance></#e6aa32>   <gray>Page <page>/<pages>"
+  # Only one page.
+  header-single: "<#e6aa32>Balance: $<balance>"
+  # <tag> is the tag with the player's name. The spaces keep it centered.
+  tag: "<tag>"
+  tag-equipped: "    <tag>  <#32e632>✔"
+  # Fills the gaps of the last row.
+  soon: "<dark_gray>Coming soon"
+  previous: "← Previous page"
+  previous-none: "<dark_gray>← Previous page"
+  next: "Next page →"
+  next-none: "<dark_gray>Next page →"
+  bubbles-on: "Bubbles: <#32e632>On"
+  bubbles-off: "Bubbles: <#e63232>Off"
+
+# Shown when the mouse is over a button. The tags take <name>, <price> and <missing>.
+tooltip:
+  buy:
+    - "<#e6e632><b>Tag:</b> <white><name>"
+    - "<#6c6c6c>» <#a1a1a1>Price: <white>$<price>"
+    - ""
+    - "<#e6e632>→ <u>Click to buy"
+  too-expensive:
+    - "<#e63232><b>Tag:</b> <white><name>"
+    - "<#6c6c6c>» <#a1a1a1>Price: <white>$<price>"
+    - "<#6c6c6c>» <#a1a1a1>You need: <white>$<missing> more"
+    - ""
+    - "<#a1a1a1>Not enough money."
+  owned:
+    - "<#32e632><b>Tag:</b> <white><name>"
+    - "<#32e632>✔ <#a1a1a1>You own it."
+    - ""
+    - "<#32e632>→ <u>Click to equip"
+  equipped:
+    - "<#32aae6><b>Tag:</b> <white><name>"
+    - "<#32aae6>✔ <#a1a1a1>Equipped."
+    - ""
+    - "<#32aae6>→ <u>Click to unequip"
+  bubbles:
+    - "<#e6e632><b>Chat bubbles"
+    - "<#a1a1a1>What you write, shown over your head."
+    - ""
+    - "<#e6e632>→ <u>Click to change"
+
+# The window that asks before paying. Takes <tag>, <name>, <price>, <balance>, <left> and <missing>.
+purchase:
+  title: "Buy: <name>"
+  body:
+    - ""
+    - "<tag>"
+    - ""
+    - "<#e6aa32>Price: $<price>"
+    - "<#a1a1a1>You will have <white>$<left></white> left."
+  body-too-expensive:
+    - ""
+    - "<tag>"
+    - ""
+    - "<#e6aa32>Price: $<price>"
+    - "<#e63232>Not enough money: you need $<missing> more."
+  confirm: "<#32e632>Buy"
+  cancel: "Cancel"
+  back: "Back"

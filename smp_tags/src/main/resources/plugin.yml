@@ -1,0 +1,17 @@
+name: SMPTags
+version: "${version}"
+main: dev.drimtim.smptags.SmpTagsPlugin
+api-version: "26.2"
+description: A menu to preview, buy and equip CustomNameplates tags, and to turn chat bubbles on and off.
+depend: [CustomNameplates, LuckPerms, Vault]
+# Registers the economy, so it has to load first.
+softdepend: [ExcellentEconomy]
+
+# Commands are registered in code through Paper's Brigadier API.
+permissions:
+  smptags.use:
+    description: Open the tags menu.
+    default: true
+  smptags.admin:
+    description: Reload the files.
+    default: op
