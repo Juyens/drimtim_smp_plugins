@@ -10,6 +10,8 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -24,7 +26,7 @@ class BundledFilesTest {
     void settingsLoad() throws Exception {
         Settings settings = Settings.from(bundled("config.yml"));
 
-        assertEquals(12, settings.pageSize());
+        assertEquals(15, settings.pageSize());
         assertEquals(15000, settings.priceOf("starsky"));
         assertEquals(15000, settings.priceOf("Starsky"));
         assertEquals(settings.defaultPrice(), settings.priceOf("a_new_tag"));
@@ -55,6 +57,17 @@ class BundledFilesTest {
                 "Tag: <red>Egg\n» Price: $1,000\n\n→ Click to buy",
                 plain(messages.get(
                         MessageKey.TOOLTIP_BUY, Messages.text("name", "<red>Egg"), Messages.text("price", "1,000"))));
+    }
+
+    @Test
+    void colorsCanBeNamesOrHex() throws Exception {
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.loadFromString("border: {balance: '#E6AA32', page: gray, link: nonsense}");
+        Messages messages = Messages.from(yaml, bundled("messages.yml"));
+
+        assertEquals(TextColor.color(0xE6AA32), messages.color(MessageKey.BORDER_BALANCE));
+        assertEquals(NamedTextColor.GRAY, messages.color(MessageKey.BORDER_PAGE));
+        assertEquals(NamedTextColor.WHITE, messages.color(MessageKey.BORDER_LINK));
     }
 
     private static String plain(Component component) {

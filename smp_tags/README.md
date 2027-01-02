@@ -5,10 +5,13 @@ A menu for a Paper 26.2 server where players preview, buy and equip the tags of
 on and off.
 
 - Each button is the tag itself, drawn around the name of whoever opens the menu.
+- Green is the one in use, gray the ones already unlocked, and dark with a lock the rest.
 - The price and what a click does are in the button's tooltip.
 - Tags are bought with the server's money, after a confirmation, and are kept for good.
 
-It uses the game's own dialogs, so it needs no textures besides the ones CustomNameplates has.
+It uses the game's own dialogs. The backgrounds and boxes are images that the plugin adds to
+`plugins/CustomNameplates/contents/images`, all starting with `smptags_`, and CustomNameplates puts
+them in its resource pack. They can be edited there, or deleted to get the original ones back.
 
 ## Installing
 
@@ -33,7 +36,7 @@ It shows up in the menu on its own. For the name to have its own color with that
 | `/tags reload` | `smptags.admin` | op |
 
 Buying a tag gives the player `nameplates.equip.<tag>` in LuckPerms, so a tag can also be given
-or taken away from there, or be part of a rank. The bubbles button changes `bubbles.send`.
+or taken away from there, or be part of a rank. The bubbles option changes `bubbles.send`.
 Both are set on the player and not on their rank, so they stay when it changes.
 
 ## Configuration

@@ -2,10 +2,13 @@ package dev.drimtim.smptags;
 
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -66,6 +69,13 @@ final class Messages {
                 templates.getOrDefault(key, List.of()).stream()
                         .map(line -> MINI_MESSAGE.deserialize(line, resolver))
                         .toList());
+    }
+
+    /** A color written as a name or as #RRGGBB, or white if it is neither. */
+    TextColor color(MessageKey key) {
+        String value = String.join("", templates.getOrDefault(key, List.of())).toLowerCase(Locale.ROOT);
+        TextColor color = value.startsWith("#") ? TextColor.fromHexString(value) : NamedTextColor.NAMES.value(value);
+        return color == null ? NamedTextColor.WHITE : color;
     }
 
     /** Sends a message, unless it was left empty in messages.yml. */
