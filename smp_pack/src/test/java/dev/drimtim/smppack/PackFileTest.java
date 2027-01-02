@@ -1,17 +1,24 @@
 package dev.drimtim.smppack;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,6 +35,7 @@ class PackFileTest {
     private Path folder;
     private HttpServer server;
     private Path file;
+    private Path source;
     private PackFile pack;
 
     @BeforeEach
@@ -39,7 +47,8 @@ class PackFileTest {
         });
         server.start();
         file = folder.resolve("pack.zip");
-        pack = new PackFile(file, URL);
+        source = folder.resolve("source.zip");
+        pack = new PackFile(file, URL, List.of(new PackSource(source, "assets/own/")));
     }
 
     @AfterEach
@@ -77,5 +86,37 @@ class PackFileTest {
         assertNull(readyHash());
         served.add("/rspm-pack/" + SHA1_OF_TWO + ".zip");
         assertEquals(SHA1_OF_TWO, readyHash());
+    }
+
+    @Test
+    void isOutdatedUntilItHasTheChangesOfItsSources() throws Exception {
+        zip(source, Map.of("assets/own/font.json", "new", "pack.mcmeta", "own"));
+        assertFalse(pack.isCurrent());
+        zip(file, Map.of("assets/own/font.json", "old", "pack.mcmeta", "merged"));
+        assertFalse(pack.isCurrent());
+        zip(file, Map.of("assets/own/font.json", "new", "pack.mcmeta", "merged", "assets/other/a.png", "x"));
+        Files.setLastModifiedTime(file, FileTime.fromMillis(1));
+        assertTrue(pack.isCurrent());
+    }
+
+    @Test
+    void isOutdatedWhileItIsBeingWritten() throws Exception {
+        zip(source, Map.of("assets/own/font.json", "new"));
+        Files.writeString(file, "half a zip");
+        assertFalse(pack.isCurrent());
+    }
+
+    @Test
+    void sourceThatDoesNotExistIsNotWaitedFor() {
+        assertTrue(pack.isCurrent());
+    }
+
+    private static void zip(Path file, Map<String, String> contents) throws IOException {
+        try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(file))) {
+            for (Map.Entry<String, String> entry : contents.entrySet()) {
+                zip.putNextEntry(new ZipEntry(entry.getKey()));
+                zip.write(entry.getValue().getBytes(StandardCharsets.UTF_8));
+            }
+        }
     }
 }

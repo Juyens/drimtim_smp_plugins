@@ -5,9 +5,31 @@ pack:
   # Where players download it. %host% and %port% are the address each one joined with,
   # and %hash% changes with the pack, so the game downloads it again only when it changes.
   url: "http://%host%:%port%/rspm-pack/%hash%.zip"
+  # Packs of other plugins that have to be in it before anyone joins. When one changes, the
+  # built pack takes a while to follow, and until then players would see wrong images.
+  # Only the folder is compared. It should be one that no other plugin writes in.
+  sources:
+    - file: CustomNameplates/resourcepack.zip
+      folder: assets/nameplates/
+  # After this long, players join with the previous pack.
+  max-build-seconds: 240
 
 # How long a player can take to answer, download and load the pack before being disconnected.
 max-seconds: 180
+
+# The window a player sees while the last changes get into the pack. It uses MiniMessage too.
+waiting:
+  title: "Preparing the server's textures"
+  # <done> and <left> are both parts of the progress bar, and <time> is one of the two below.
+  lines:
+    - "<#32e632><done></#32e632><#3c3c3c><left></#3c3c3c>"
+    - ""
+    - "<white><time></white>"
+    - "<gray>You will join by yourself. This only happens after a change.</gray>"
+  # What is left, going by how long it took the last time.
+  time: "About <seconds> seconds left"
+  late: "Just a few more seconds"
+  cancel: "Leave"
 
 # They use MiniMessage: https://docs.papermc.io/adventure/minimessage/format
 # Each item is a line.
