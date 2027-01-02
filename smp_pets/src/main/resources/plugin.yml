@@ -1,0 +1,18 @@
+name: SMPPets
+version: "${version}"
+main: dev.drimtim.smppets.SmpPetsPlugin
+api-version: "26.2"
+description: Pets with BetterModel models that players unlock by collecting fragments.
+depend: [BetterModel]
+
+# Commands are registered in code through Paper's Brigadier API.
+permissions:
+  smppets.use:
+    description: Unlock pets and use them.
+    default: true
+  smppets.rename.colors:
+    description: Use colors when naming a pet.
+    default: op
+  smppets.admin:
+    description: Manage the pets and fragments of every player, and reload the files.
+    default: op

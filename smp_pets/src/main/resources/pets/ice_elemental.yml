@@ -1,0 +1,31 @@
+name: "<aqua>Ice Elemental"
+lore:
+  - "<gray>Keeps its cool."
+icon:
+  material: prismarine_crystals
+model: Troyis_iceElementalPet
+unlock:
+  ice: 30
+levels:
+  2: { ice: 10 }
+  3: { ice: 15 }
+  4: { ice: 20 }
+  5: { ice: 30 }
+
+abilities:
+  frostbite:
+    description: "Slows down whoever hits you for {2 + level * 0.5}s"
+    trigger: [defend-player, defend-mob]
+    chance: 20 + level * 2
+    cooldown: 6
+    effects:
+      - type: potion
+        effect: slowness
+        ticks: 40 + level * 10
+        amplifier: 1
+        target: other
+      - type: particle
+        particle: snowflake
+        target: other
+      - type: animation
+        animation: interact

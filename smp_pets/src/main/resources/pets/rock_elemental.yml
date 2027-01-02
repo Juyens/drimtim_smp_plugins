@@ -1,0 +1,37 @@
+name: "<gray>Rock Elemental"
+lore:
+  - "<gray>A friend you can lean on."
+icon:
+  material: flint
+model: Troyis_rockElementalPet
+speed: 0.9
+mount: walk
+unlock:
+  rock: 30
+levels:
+  2: { rock: 10 }
+  3: { rock: 15 }
+  4: { rock: 20 }
+  5: { rock: 30 }
+
+abilities:
+  sturdy:
+    description: "You are knocked back {10 + level * 4}% less"
+    trigger: passive
+    effects:
+      - type: attribute
+        attribute: knockback_resistance
+        amount: (10 + level * 4) / 100
+
+  stone_skin:
+    description: "{10 + level * 2}% chance to halve a hit"
+    trigger: [defend-player, defend-mob]
+    min-level: 2
+    chance: 10 + level * 2
+    cooldown: 4
+    effects:
+      - type: change-damage
+        multiply: 0.5
+      - type: sound
+        sound: block.stone.hit
+        pitch: 0.7

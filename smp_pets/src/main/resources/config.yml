@@ -1,0 +1,29 @@
+# SMPPets settings. Apply changes with /pet reload.
+# Pets are in the pets folder, fragments in fragments.yml and texts in messages.yml.
+
+# Bring out the last pet a player used when they join.
+summon-on-join: true
+
+# Right-clicking your pet opens its menu. Set to true to ask for sneaking too.
+sneak-to-open: false
+
+# Redeem the whole stack with one click. While false, a click redeems one fragment and
+# clicking while sneaking redeems the stack.
+redeem-whole-stack: false
+
+# Blocks between a pet and its owner. Each one must be higher than the one before.
+follow:
+  # It starts walking past this distance.
+  start: 4
+  # It speeds up past this one.
+  hurry: 9
+  # It teleports past this one.
+  teleport: 18
+
+# Worlds without pets. They come back when the player leaves.
+disabled-worlds: []
+
+names:
+  max-length: 24
+  # Names containing any of these are rejected. Case doesn't matter.
+  blocked-words: []

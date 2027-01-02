@@ -9,6 +9,7 @@ project with its own wrapper, version and README.
 | [`smp_pack`](smp_pack) | SMPPack | Asks for the resource pack before players enter, and lets in only those who load it |
 | [`smp_chat_colors`](smp_chat_colors) | SMPChatColors | Lets chosen players write in colors when the chat plugin removes them |
 | [`smp_invsee`](smp_invsee) | SMPInvSee | Lays out SunLight's `/invsee` like the real inventory, view only without a permission |
+| [`smp_pets`](smp_pets) | SMPPets | Pets with BetterModel models that players unlock by collecting fragments |
 | [`mcnet_plugin`](mcnet_plugin) | Mcnet | Brings `/mcnet status`, `/mcnet update` and the restart countdown of mcnet-launcher into the game |
 | [`smp_hotplug`](smp_hotplug) | SMPHotplug | Loads, removes and reloads plugins without restarting the server |
 

@@ -1,0 +1,131 @@
+name: "<yellow>Duck"
+lore:
+  - "<gray>Quack."
+icon:
+  material: feather
+model: rduck_original
+unlock:
+  duck: 20
+levels:
+  2: { duck: 5 }
+  3: { duck: 10 }
+  4: { duck: 15 }
+  5: { duck: 20 }
+
+abilities:
+  swimmer:
+    description: "You swim {10 + level * 5}% faster"
+    trigger: passive
+    effects:
+      - type: attribute
+        attribute: water_movement_efficiency
+        amount: (10 + level * 5) / 100
+
+  lucky_catch:
+    description: "Extra experience when you fish"
+    trigger: fish
+    min-level: 2
+    effects:
+      - type: experience
+        amount: 2 + level * 2
+      - type: animation
+        animation: joy
+
+# Other looks. Each one is another model, or another texture of the same model with
+# "texture: group:name". Without a cost it is free, and "permission" limits who can use it.
+skins:
+  pirate:
+    name: "<white>Pirate"
+    model: rduck_pirate
+    cost: { duck: 10 }
+    icon: { material: black_banner }
+  astro:
+    name: "<white>Astronaut"
+    model: rduck_astro
+    cost: { duck: 10 }
+    icon: { material: glass }
+  chef:
+    name: "<white>Chef"
+    model: rduck_chef
+    cost: { duck: 10 }
+    icon: { material: baked_potato }
+  miner:
+    name: "<white>Miner"
+    model: rduck_miner
+    cost: { duck: 10 }
+    icon: { material: iron_pickaxe }
+  soldier:
+    name: "<white>Soldier"
+    model: rduck_soldier
+    cost: { duck: 10 }
+    icon: { material: iron_helmet }
+  construction:
+    name: "<white>Builder"
+    model: rduck_construction
+    cost: { duck: 10 }
+    icon: { material: bricks }
+  farmerhat:
+    name: "<white>Farmer"
+    model: rduck_farmerhat
+    cost: { duck: 10 }
+    icon: { material: wheat }
+  cowboyhat:
+    name: "<white>Cowboy"
+    model: rduck_cowboyhat
+    cost: { duck: 10 }
+    icon: { material: leather }
+  boater:
+    name: "<white>Boater"
+    model: rduck_boater
+    cost: { duck: 10 }
+    icon: { material: oak_boat }
+  top_hat:
+    name: "<white>Top hat"
+    model: rduck_top_hat
+    cost: { duck: 10 }
+    icon: { material: black_wool }
+  tuxedo:
+    name: "<white>Tuxedo"
+    model: rduck_tuxedo
+    cost: { duck: 10 }
+    icon: { material: black_concrete }
+  bride:
+    name: "<white>Bride"
+    model: rduck_bride
+    cost: { duck: 10 }
+    icon: { material: white_tulip }
+  disco:
+    name: "<white>Disco"
+    model: rduck_disco
+    cost: { duck: 10 }
+    icon: { material: jukebox }
+  3dglasses:
+    name: "<white>3D glasses"
+    model: rduck_3dglasses
+    cost: { duck: 10 }
+    icon: { material: tinted_glass }
+  nerdglasses:
+    name: "<white>Glasses"
+    model: rduck_nerdglasses
+    cost: { duck: 10 }
+    icon: { material: book }
+  daisy:
+    name: "<white>Daisy"
+    model: rduck_daisy
+    cost: { duck: 10 }
+    icon: { material: oxeye_daisy }
+  sunflower:
+    name: "<white>Sunflower"
+    model: rduck_sunflower
+    cost: { duck: 10 }
+    icon: { material: sunflower }
+  grandma:
+    name: "<white>Grandma"
+    model: rduck_grandma
+    cost: { duck: 10 }
+    icon: { material: pink_wool }
+  grandpa:
+    name: "<white>Grandpa"
+    model: rduck_grandpa
+    cost: { duck: 10 }
+    icon: { material: light_gray_wool }
