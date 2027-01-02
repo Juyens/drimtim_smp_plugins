@@ -9,7 +9,7 @@ on and off.
 - The price and what a click does are in the button's tooltip.
 - Tags are bought with the server's money, after a confirmation, and are kept for good.
 
-It uses the game's own dialogs. The backgrounds and boxes are images that the plugin adds to
+It uses the game's own dialogs. The backgrounds are images that the plugin adds to
 `plugins/CustomNameplates/contents/images`, all starting with `smptags_`, and CustomNameplates puts
 them in its resource pack. They can be edited there, or deleted to get the original ones back.
 
@@ -36,13 +36,26 @@ It shows up in the menu on its own. For the name to have its own color with that
 | `/tags reload` | `smptags.admin` | op |
 
 Buying a tag gives the player `nameplates.equip.<tag>` in LuckPerms, so a tag can also be given
-or taken away from there, or be part of a rank. The bubbles option changes `bubbles.send`.
+or taken away from there, or be part of a rank. The bubbles button changes `bubbles.send`.
 Both are set on the player and not on their rank, so they stay when it changes.
 
 ## Configuration
 
 `config.yml` has the prices and the size of the menu, and `messages.yml` has every text. Both are
 applied with `/tags reload`. If a file has a mistake, the previous configuration stays active.
+
+### Invisible gaps
+
+The last row of a page can have fewer tags than cells, and the game can't leave a cell empty. With
+`menu.invisible-gaps: true` those cells are buttons one pixel wide, which only show the first column
+of the texture. To make them invisible, the resource pack needs its own version of `button.png`,
+`button_highlighted.png` and `button_disabled.png`, in
+`assets/minecraft/textures/gui/sprites/widget/`:
+
+1. Add a transparent column to each side of the image, which makes it 202 pixels wide.
+2. In its `.mcmeta`, set `width` to 202 and add 1 to the left and right `border`.
+
+Every button of the game is then one pixel narrower on each side while playing on the server.
 
 ## Development
 

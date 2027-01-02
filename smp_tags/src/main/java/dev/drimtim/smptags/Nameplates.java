@@ -66,6 +66,11 @@ final class Nameplates {
         return user != null && tag.equals(user.nameplateData());
     }
 
+    boolean hasEquipped(Player player) {
+        CNPlayer user = user(player);
+        return user != null && user.nameplateData() != null && !user.nameplateData().equals(NONE);
+    }
+
     void equip(Player player, String tag) {
         CNPlayer user = user(player);
         if (user != null && user.setNameplateData(tag)) {

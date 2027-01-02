@@ -20,9 +20,7 @@ import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.event.ClickCallback;
-import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import net.momirealms.customnameplates.api.feature.nameplate.Nameplate;
 import org.bukkit.Sound;
@@ -36,9 +34,7 @@ final class TagsMenu {
     private static final String BUBBLES = "bubbles.send";
     /** The images behind the labels are made for this width. */
     private static final int BUTTON_WIDTH = 150;
-    private static final int MIN_BODY_WIDTH = 300;
-    /** The widest the game accepts. */
-    private static final int MAX_WIDTH = 1024;
+    private static final int PURCHASE_WIDTH = 250;
 
     /** Every time the menu opens its buttons are new, so old ones don't have to last. */
     private static final ClickCallback.Options ONE_CLICK = ClickCallback.Options.builder()
@@ -87,56 +83,77 @@ final class TagsMenu {
                 .toList();
         Page<Tag> page = Page.of(tags, settings.pageSize(), pageNumber);
 
-        List<ActionButton> buttons = new ArrayList<>();
+        List<ActionButton> buttons = new ArrayList<>(options(player, page.number()));
         for (Tag tag : page.items()) {
             buttons.add(tagButton(player, tag, balance, page.number()));
         }
-        Component info = Decorations.boxed(
-                messages.get(MessageKey.MENU_BALANCE, text("balance", money(balance))),
-                messages.color(MessageKey.BORDER_BALANCE));
-        if (page.total() > 1) {
-            info = row(info, Decorations.boxed(
-                    messages.get(MessageKey.MENU_PAGE, text("page", page.number()), text("pages", page.total())),
-                    messages.color(MessageKey.BORDER_PAGE)));
+        // The links go below, so the last row has to be full. With more pages all of them have
+        // the same rows, or the links would move from under the mouse.
+        int tagCells = page.total() > 1 ? settings.pageSize() : Math.ceilDiv(page.items().size(), Settings.COLUMNS) * Settings.COLUMNS;
+        for (int i = page.items().size(); i < tagCells; i++) {
+            buttons.add(gap());
         }
-        show(player, messages.get(MessageKey.MENU_TITLE), List.of(info, controls(player, page)),
-                DialogType.multiAction(buttons).columns(settings.columns()).build());
+        buttons.addAll(links(page));
+
+        Component money = messages.get(MessageKey.MENU_BALANCE, text("balance", money(balance)));
+        show(player, messages.get(MessageKey.MENU_TITLE),
+                Decorations.bar(money, messages.color(MessageKey.BORDER_BALANCE)),
+                DialogType.multiAction(buttons).columns(Settings.COLUMNS).build());
     }
 
     /**
-     * Text that can be clicked, over the tags. A dialog only has room for one button outside
-     * of the list, and the Escape key presses it.
+     * The game has no empty cells, and draws every button. One of a single pixel only shows the
+     * first column of its texture, which a resource pack can make transparent.
      */
-    private Component controls(Player player, Page<Tag> page) {
-        boolean shown = player.hasPermission(BUBBLES);
-        Component bubbles = control(
-                shown ? MessageKey.MENU_BUBBLES_ON : MessageKey.MENU_BUBBLES_OFF,
-                shown ? MessageKey.BORDER_BUBBLES_ON : MessageKey.BORDER_BUBBLES_OFF,
-                clicker -> toggleBubbles(clicker, page.number()))
-                .hoverEvent(configuration.messages().get(MessageKey.TOOLTIP_BUBBLES));
-        if (page.total() == 1) {
-            return bubbles;
-        }
-        return row(
-                page.hasPrevious()
-                        ? control(MessageKey.MENU_PREVIOUS, MessageKey.BORDER_LINK, clicker -> open(clicker, page.number() - 1))
-                        : control(MessageKey.MENU_PREVIOUS_NONE, MessageKey.BORDER_LINK_NONE, null),
-                bubbles,
-                page.hasNext()
-                        ? control(MessageKey.MENU_NEXT, MessageKey.BORDER_LINK, clicker -> open(clicker, page.number() + 1))
-                        : control(MessageKey.MENU_NEXT_NONE, MessageKey.BORDER_LINK_NONE, null));
+    private ActionButton gap() {
+        return configuration.settings().invisibleGaps()
+                ? ActionButton.create(Component.empty(), null, 1, null)
+                : button(Decorations.onBackground(Component.empty(), Decorations.EMPTY), null, null);
     }
 
-    private Component control(MessageKey label, MessageKey border, @Nullable Consumer<Player> onClick) {
+    private List<ActionButton> options(Player player, int page) {
         Messages messages = configuration.messages();
-        Component box = Decorations.boxed(messages.get(label), messages.color(border));
-        return onClick == null
-                ? box
-                : box.clickEvent(ClickEvent.callback(audience -> run(audience, onClick), ONE_CLICK));
+        boolean shown = player.hasPermission(BUBBLES);
+        return List.of(
+                nameplates.hasEquipped(player)
+                        ? option(MessageKey.MENU_UNEQUIP, MessageKey.BORDER_BUTTON, null, clicker -> {
+                            nameplates.unequip(clicker);
+                            open(clicker, page);
+                        })
+                        : option(MessageKey.MENU_UNEQUIP_NONE, MessageKey.BORDER_BUTTON_NONE, null, null),
+                option(
+                        shown ? MessageKey.MENU_BUBBLES_ON : MessageKey.MENU_BUBBLES_OFF,
+                        shown ? MessageKey.BORDER_BUBBLES_ON : MessageKey.BORDER_BUBBLES_OFF,
+                        messages.get(MessageKey.TOOLTIP_BUBBLES),
+                        clicker -> toggleBubbles(clicker, page)),
+                option(MessageKey.MENU_CLOSE, MessageKey.BORDER_BUTTON, null, Player::closeDialog));
     }
 
-    private static Component row(Component... boxes) {
-        return Component.join(JoinConfiguration.separator(Component.text("  ")), boxes);
+    private List<ActionButton> links(Page<Tag> page) {
+        Messages messages = configuration.messages();
+        Component number = messages.get(
+                MessageKey.MENU_PAGE, text("page", page.number()), text("pages", page.total()));
+        return List.of(
+                page.hasPrevious()
+                        ? option(MessageKey.MENU_PREVIOUS, MessageKey.BORDER_BUTTON, null,
+                                clicker -> open(clicker, page.number() - 1))
+                        : option(MessageKey.MENU_PREVIOUS_NONE, MessageKey.BORDER_BUTTON_NONE, null, null),
+                option(number, MessageKey.BORDER_BUTTON_NONE, null, null),
+                page.hasNext()
+                        ? option(MessageKey.MENU_NEXT, MessageKey.BORDER_BUTTON, null,
+                                clicker -> open(clicker, page.number() + 1))
+                        : option(MessageKey.MENU_NEXT_NONE, MessageKey.BORDER_BUTTON_NONE, null, null));
+    }
+
+    private ActionButton option(
+            MessageKey label, MessageKey border, @Nullable Component tooltip, @Nullable Consumer<Player> onClick) {
+        return option(configuration.messages().get(label), border, tooltip, onClick);
+    }
+
+    private ActionButton option(
+            Component label, MessageKey border, @Nullable Component tooltip, @Nullable Consumer<Player> onClick) {
+        return button(
+                Decorations.onBackground(label, Decorations.BUTTON, configuration.messages().color(border)), tooltip, onClick);
     }
 
     private Tag tag(Player player, Nameplate nameplate, double balance) {
@@ -199,8 +216,9 @@ final class TagsMenu {
         }
         show(player,
                 messages.get(MessageKey.PURCHASE_TITLE, values),
-                List.of(messages.get(
-                        buyable ? MessageKey.PURCHASE_BODY : MessageKey.PURCHASE_BODY_TOO_EXPENSIVE, values)),
+                DialogBody.plainMessage(
+                        messages.get(buyable ? MessageKey.PURCHASE_BODY : MessageKey.PURCHASE_BODY_TOO_EXPENSIVE, values),
+                        PURCHASE_WIDTH),
                 type);
     }
 
@@ -263,9 +281,13 @@ final class TagsMenu {
         return new DecimalFormat("#,##0.##", DecimalFormatSymbols.getInstance(Locale.ROOT)).format(amount);
     }
 
-    private ActionButton button(Component label, @Nullable Component tooltip, Consumer<Player> onClick) {
-        DialogAction action = DialogAction.customClick((response, audience) -> run(audience, onClick), ONE_CLICK);
-        return ActionButton.create(label, tooltip, BUTTON_WIDTH, action);
+    private ActionButton button(
+            Component label, @Nullable Component tooltip, @Nullable Consumer<Player> onClick) {
+        DialogAction action = onClick == null
+                ? null
+                : DialogAction.customClick((response, audience) -> run(audience, onClick), ONE_CLICK);
+        int margins = configuration.settings().invisibleGaps() ? 2 : 0;
+        return ActionButton.create(label, tooltip, BUTTON_WIDTH + margins, action);
     }
 
     private void run(Audience clicker, Consumer<Player> onClick) {
@@ -279,14 +301,12 @@ final class TagsMenu {
     }
 
     /** Nothing closes on a click: the next dialog replaces this one, without a flicker. */
-    private void show(Player player, Component title, List<Component> body, DialogType type) {
-        Settings settings = configuration.settings();
-        int width = Math.min(MAX_WIDTH, Math.max(MIN_BODY_WIDTH, settings.columns() * BUTTON_WIDTH));
+    private static void show(Player player, Component title, DialogBody body, DialogType type) {
         player.showDialog(Dialog.create(factory -> factory.empty()
                 .base(DialogBase.builder(title)
                         .pause(false)
                         .afterAction(DialogAfterAction.NONE)
-                        .body(body.stream().map(text -> DialogBody.plainMessage(text, width)).toList())
+                        .body(List.of(body))
                         .build())
                 .type(type)));
     }
