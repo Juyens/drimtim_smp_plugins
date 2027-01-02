@@ -15,6 +15,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.kyori.adventure.sound.Sound;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jspecify.annotations.Nullable;
 
@@ -23,6 +25,8 @@ import org.jspecify.annotations.Nullable;
  *
  * @param levels what each level above the first costs, in order
  * @param ambient heard now and then, or null to be silent
+ * @param nameColor of its name over the pet, unless the name has colors of its own
+ * @param frame around its name, or null for the one with its id
  * @param nameHeight blocks between the ground and the name, or null to follow the model
  */
 public record PetType(
@@ -31,6 +35,8 @@ public record PetType(
         List<String> lore,
         ItemSpec icon,
         Look look,
+        @Nullable TextColor nameColor,
+        @Nullable String frame,
         @Nullable Double nameHeight,
         double speed,
         MountMode mount,
@@ -43,7 +49,7 @@ public record PetType(
     private static final float AMBIENT_VOLUME = 0.4F;
 
     private static final Set<String> OPTIONS = Set.of("name", "lore", "icon", "model", "texture", "scale",
-            "name-height", "speed", "mount", "unlock", "levels", "skins", "abilities", "ambient-sound");
+            "name-height", "name-color", "frame", "speed", "mount", "unlock", "levels", "skins", "abilities", "ambient-sound");
 
     public static PetType read(String id, ConfigurationSection section, Set<String> fragments, Effects effects)
             throws ConfigException {
@@ -62,6 +68,8 @@ public record PetType(
                         Yaml.string(section, "model"),
                         Yaml.optional(section, "texture"),
                         Yaml.decimal(section, "scale", 1, 0.1, 10)),
+                nameColor(section),
+                Yaml.optional(section, "frame"),
                 section.contains("name-height") ? Yaml.decimal(section, "name-height", 1, 0, 20) : null,
                 Yaml.decimal(section, "speed", 1, 0.1, 5),
                 section.contains("mount")
@@ -72,6 +80,18 @@ public record PetType(
                 skins(Yaml.optionalSection(section, "skins"), fragments, icon),
                 Ability.readAll(Yaml.optionalSection(section, "abilities"), effects),
                 ambient(section));
+    }
+
+    private static @Nullable TextColor nameColor(ConfigurationSection section) throws ConfigException {
+        String value = Yaml.optional(section, "name-color");
+        if (value == null) {
+            return null;
+        }
+        TextColor color = value.startsWith("#") ? TextColor.fromHexString(value) : NamedTextColor.NAMES.value(value);
+        if (color == null) {
+            throw new ConfigException("name-color: \"" + value + "\" is not a color. Use a name or \"#RRGGBB\"");
+        }
+        return color;
     }
 
     private static @Nullable Sound ambient(ConfigurationSection section) throws ConfigException {

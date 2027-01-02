@@ -10,10 +10,6 @@ import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Pig;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.TextDisplay;
-import org.bukkit.util.Transformation;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /** A pet that is out in the world. */
@@ -34,7 +30,7 @@ public final class ActivePet {
     private final Player owner;
     private final PetType type;
     private final Pig body;
-    private final TextDisplay label;
+    private final PetLabel label;
     private final PetModel model;
     private final Set<String> passives = new HashSet<>();
     private OwnedPet data;
@@ -42,7 +38,7 @@ public final class ActivePet {
     private int lastHitTick;
     private boolean sitting;
 
-    ActivePet(Player owner, PetType type, OwnedPet data, Pig body, TextDisplay label, PetModel model) {
+    ActivePet(Player owner, PetType type, OwnedPet data, Pig body, PetLabel label, PetModel model) {
         this.owner = owner;
         this.type = type;
         this.data = data;
@@ -51,11 +47,8 @@ public final class ActivePet {
         this.model = model;
 
         double height = type.nameHeight() == null ? model.height() + NAME_GAP : type.nameHeight();
-        // The label rides the body, so clients move both together without any lag.
-        label.setTransformation(new Transformation(
-                new Vector3f(0, (float) (height - body.getHeight()), 0),
-                new Quaternionf(), new Vector3f(1, 1, 1), new Quaternionf()));
-        body.addPassenger(label);
+        label.place(height - body.getHeight());
+        label.ride(body);
     }
 
     public Player owner() {
@@ -124,9 +117,10 @@ public final class ActivePet {
         return model.isMountedBy(owner);
     }
 
-    void update(OwnedPet data, Component name) {
+    /** @param frame null if its name has none */
+    void update(OwnedPet data, Component name, @Nullable Component frame) {
         this.data = data;
-        label.text(name);
+        label.show(name, frame);
     }
 
     /** False when something took part of the pet away, or it was left behind, and it has to be summoned again. */
@@ -157,10 +151,7 @@ public final class ActivePet {
 
     void tick(Follow follow) {
         // The name would be in the rider's face.
-        float range = isMounted() ? 0 : 1;
-        if (label.getViewRange() != range) {
-            label.setViewRange(range);
-        }
+        label.setViewRange(isMounted() ? 0 : 1);
         if (body.isInWater() && !isMounted()) {
             body.setVelocity(body.getVelocity().setY(SWIM_SPEED));
         }
@@ -179,11 +170,11 @@ public final class ActivePet {
             return;
         }
         body.getPathfinder().stopPathfinding();
-        body.removePassenger(label);
+        label.leave(body);
         body.setFallDistance(0);
         body.teleport(spot);
         label.teleport(spot);
-        body.addPassenger(label);
+        label.ride(body);
     }
 
     void remove() {

@@ -23,6 +23,11 @@ pet-permissions: false
 # Leave out of the menu the skins whose permission the player doesn't have.
 hide-locked-skins: false
 
+# Put a frame around the names over the pets. They are the images in the frames folder, and
+# each pet uses the one with its id, or default.png. Players only see them with the resource
+# pack in pack.zip, which another plugin has to send: see the README before turning this on.
+name-frames: false
+
 # Played only to the player. Names as in /playsound. Leave one empty for no sound.
 sounds:
   menu-click: ui.button.click

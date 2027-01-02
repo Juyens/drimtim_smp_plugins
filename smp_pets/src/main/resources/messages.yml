@@ -55,8 +55,8 @@ error:
   no-permission: "<prefix> <red>You do not have permission."
 
 pet:
-  # Shown over the pet.
-  label: "<green><owner>'s <white><bold><pet></bold></white> <gray>(<aqua>lvl <level></aqua>)"
+  # Shown over the pet. The frames are made for two lines.
+  label: "<white><bold><pet></bold> Lvl <level><newline><#d0d0d0>Owner: <white><owner>"
   summoned: "<prefix> <green>Your pet <bold><pet></bold> has spawned!"
   dismissed: "<prefix> <red>Your pet <bold><pet></bold> has despawned!"
   sitting: "<prefix> <green>Your pet is now sitting."

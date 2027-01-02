@@ -8,6 +8,8 @@ import dev.drimtim.smppets.api.PetSpawnEvent;
 import dev.drimtim.smppets.config.Configuration;
 import dev.drimtim.smppets.config.MessageKey;
 import dev.drimtim.smppets.config.Messages;
+import dev.drimtim.smppets.frame.Frame;
+import dev.drimtim.smppets.frame.LetterWidths;
 import dev.drimtim.smppets.model.Look;
 import dev.drimtim.smppets.model.PetModel;
 import dev.drimtim.smppets.model.PetModels;
@@ -46,6 +48,9 @@ public final class ActivePets {
     private static final int PASSIVE_TICKS = 100;
     private static final int RETRY_TICKS = 100;
 
+    /** Pixels between the name and the ends of its frame, counting both sides. */
+    private static final int FRAME_PADDING = 6;
+
     /** On average. */
     private static final int AMBIENT_SECONDS = 12;
 
@@ -56,6 +61,7 @@ public final class ActivePets {
     private final PetBodies bodies;
     private final PetModels models;
     private final AbilityEngine abilities;
+    private final LetterWidths letters = LetterWidths.load();
     private final Map<UUID, ActivePet> pets = new HashMap<>();
     private final Map<UUID, Integer> retryAt = new HashMap<>();
     private final Set<String> reportedModels = new HashSet<>();
@@ -169,7 +175,7 @@ public final class ActivePets {
         if (current == null) {
             summon(player, type, chosen, waiting);
         } else if (!chosen.equals(current.data())) {
-            current.update(chosen, name(player, type, chosen));
+            show(current, chosen);
             abilities.refreshPassives(current);
         }
     }
@@ -195,9 +201,10 @@ public final class ActivePets {
             }
             return;
         }
-        ActivePet pet = new ActivePet(player, type, data, body, bodies.spawnLabel(player, spot), model);
+        boolean framed = configuration.frameOf(type) != null;
+        ActivePet pet = new ActivePet(player, type, data, body, bodies.spawnLabel(player, spot, framed), model);
         pets.put(player.getUniqueId(), pet);
-        pet.update(data, name(player, type, data));
+        show(pet, data);
         pet.setSitting(waiting != null);
         abilities.refreshPassives(pet);
         abilities.fire(Trigger.SUMMON, player);
@@ -218,11 +225,15 @@ public final class ActivePets {
         }
     }
 
-    private Component name(Player player, PetType type, OwnedPet data) {
-        return configuration.messages().get(MessageKey.PET_LABEL,
-                Messages.text("owner", player.getName()),
-                Messages.component("pet", displayName(type, data)),
+    private void show(ActivePet pet, OwnedPet data) {
+        PetType type = pet.type();
+        Component own = displayName(type, data);
+        Component name = configuration.messages().get(MessageKey.PET_LABEL,
+                Messages.text("owner", pet.owner().getName()),
+                Messages.component("pet", type.nameColor() == null ? own : own.colorIfAbsent(type.nameColor())),
                 Messages.text("level", data.level()));
+        Frame frame = configuration.frameOf(type);
+        pet.update(data, name, frame == null ? null : frame.draw(letters.of(name) + FRAME_PADDING));
     }
 
     /** The name its owner gave it, or the pet's own. */
