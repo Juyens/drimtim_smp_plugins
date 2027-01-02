@@ -7,10 +7,6 @@ model: smp_tiger
 scale: 0.9
 speed: 1.2
 mount: walk
-sounds:
-  ambient: entity.ocelot.ambient
-  hurt: entity.ocelot.hurt
-  volume: 0.5
 unlock:
   tiger: 30
 levels:

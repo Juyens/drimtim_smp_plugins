@@ -14,6 +14,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import net.kyori.adventure.sound.Sound;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jspecify.annotations.Nullable;
 
@@ -21,6 +22,7 @@ import org.jspecify.annotations.Nullable;
  * A pet from the pets folder. Name and lore are MiniMessage.
  *
  * @param levels what each level above the first costs, in order
+ * @param ambient heard now and then, or null to be silent
  * @param nameHeight blocks between the ground and the name, or null to follow the model
  */
 public record PetType(
@@ -36,10 +38,12 @@ public record PetType(
         List<Cost> levels,
         Map<String, PetSkin> skins,
         List<Ability> abilities,
-        PetSounds sounds) {
+        @Nullable Sound ambient) {
+
+    private static final float AMBIENT_VOLUME = 0.4F;
 
     private static final Set<String> OPTIONS = Set.of("name", "lore", "icon", "model", "texture", "scale",
-            "name-height", "speed", "mount", "unlock", "levels", "skins", "abilities", "sounds");
+            "name-height", "speed", "mount", "unlock", "levels", "skins", "abilities", "ambient-sound");
 
     public static PetType read(String id, ConfigurationSection section, Set<String> fragments, Effects effects)
             throws ConfigException {
@@ -67,7 +71,14 @@ public record PetType(
                 levels(Yaml.optionalSection(section, "levels"), fragments),
                 skins(Yaml.optionalSection(section, "skins"), fragments, icon),
                 Ability.readAll(Yaml.optionalSection(section, "abilities"), effects),
-                PetSounds.from(Yaml.optionalSection(section, "sounds")));
+                ambient(section));
+    }
+
+    private static @Nullable Sound ambient(ConfigurationSection section) throws ConfigException {
+        String name = Yaml.optional(section, "ambient-sound");
+        return name == null
+                ? null
+                : Sound.sound(Yaml.key(name, "ambient-sound"), Sound.Source.NEUTRAL, AMBIENT_VOLUME, 1);
     }
 
     private static List<Cost> levels(ConfigurationSection section, Set<String> fragments) throws ConfigException {

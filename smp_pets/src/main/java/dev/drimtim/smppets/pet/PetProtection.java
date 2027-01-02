@@ -1,5 +1,6 @@
 package dev.drimtim.smppets.pet;
 
+import io.papermc.paper.event.entity.EntityKnockbackEvent;
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import java.util.UUID;
 import org.bukkit.entity.Entity;
@@ -76,13 +77,17 @@ public final class PetProtection implements Listener {
         }
     }
 
+    /** Before the hit happens, so there is no push, no sound and no wear on the weapon. */
     @EventHandler(priority = EventPriority.LOWEST)
-    public void onPunch(PrePlayerAttackEntityEvent event) {
-        UUID owner = bodies.ownerOf(event.getAttacked());
-        if (owner != null) {
+    public void onAttack(PrePlayerAttackEntityEvent event) {
+        if (bodies.isPet(event.getAttacked()) || pets.isModel(event.getAttacked())) {
             event.setCancelled(true);
-            pets.punch(owner, event.getPlayer());
         }
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onKnockback(EntityKnockbackEvent event) {
+        protect(event.getEntity(), event);
     }
 
     @EventHandler(priority = EventPriority.LOWEST)

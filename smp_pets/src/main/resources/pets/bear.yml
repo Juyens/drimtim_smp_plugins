@@ -7,10 +7,6 @@ model: smp_bear
 scale: 0.85
 speed: 1
 mount: walk
-sounds:
-  ambient: entity.polar_bear.ambient
-  hurt: entity.polar_bear.hurt
-  volume: 0.5
 unlock:
   bear: 30
 levels:

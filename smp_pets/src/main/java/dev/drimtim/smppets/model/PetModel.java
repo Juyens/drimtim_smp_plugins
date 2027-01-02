@@ -1,5 +1,6 @@
 package dev.drimtim.smppets.model;
 
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 
 /** The model worn by one pet. Used from the main thread only. */
@@ -20,6 +21,9 @@ public interface PetModel {
     void dismount(Player player);
 
     boolean isMountedBy(Player player);
+
+    /** Whether an entity is one of those the model is made of. */
+    boolean isPart(Entity entity);
 
     void close();
 }

@@ -7,11 +7,11 @@ import java.util.Set;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Pig;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.util.Transformation;
-import org.bukkit.util.Vector;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
@@ -22,7 +22,6 @@ public final class ActivePet {
     private static final double HURRY_SPEED = 1.5;
     private static final double NAME_GAP = 0.3;
     private static final double SWIM_SPEED = 0.12;
-    private static final double PUNCH_SPEED = 0.3;
     private static final int COMBO_TICKS = 60;
 
     /**
@@ -145,20 +144,12 @@ public final class ActivePet {
         return sitting && body.isValid() && body.getWorld().equals(owner.getWorld()) ? body.getLocation() : null;
     }
 
-    /** A push away from whoever hit it. It takes no damage. */
-    void punch(Player attacker) {
-        play(type.sounds().hurt());
-        Vector away = body.getLocation().toVector().subtract(attacker.getLocation().toVector()).setY(0);
-        if (!sitting && !isMounted() && away.lengthSquared() > 1.0E-4) {
-            body.setVelocity(away.normalize().multiply(PUNCH_SPEED).setY(PUNCH_SPEED));
-        }
+    boolean isPart(Entity entity) {
+        return model.isPart(entity);
     }
 
     void playAmbient() {
-        play(type.sounds().ambient());
-    }
-
-    private void play(@Nullable Sound sound) {
+        Sound sound = type.ambient();
         if (sound != null) {
             body.getWorld().playSound(sound, body.getX(), body.getY(), body.getZ());
         }

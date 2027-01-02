@@ -5,9 +5,6 @@ icon:
   material: blaze_powder
 model: Troyis_fireElementalPet
 mount: walk
-sounds:
-  ambient: entity.blaze.ambient
-  hurt: entity.blaze.hurt
 unlock:
   fire: 30
 levels:

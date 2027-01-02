@@ -7,10 +7,6 @@ model: smp_demon
 scale: 0.65
 speed: 1.1
 mount: walk
-sounds:
-  ambient: entity.piglin_brute.ambient
-  hurt: entity.piglin_brute.hurt
-  volume: 0.4
 unlock:
   demon: 30
 levels:

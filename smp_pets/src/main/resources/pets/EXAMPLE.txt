@@ -40,12 +40,8 @@ speed: 1
 # none, walk or fly.
 mount: none
 
-# Heard by everyone nearby. Names as in /playsound, and all of it is optional.
-sounds:
-  ambient: entity.blaze.ambient      # now and then
-  hurt: entity.blaze.hurt            # when someone hits it, which only pushes it
-  volume: 0.5
-  pitch: 1
+# Pets are silent. This makes one sound now and then. Names as in /playsound.
+# ambient-sound: entity.cat.purr
 
 # ------------------------------------------------------------------- Fragments
 

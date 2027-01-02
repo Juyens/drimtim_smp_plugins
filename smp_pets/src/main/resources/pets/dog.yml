@@ -7,10 +7,6 @@ model: smp_dog
 scale: 0.8
 speed: 1.1
 mount: walk
-sounds:
-  ambient: entity.wolf.ambient
-  hurt: entity.wolf.hurt
-  volume: 0.5
 unlock:
   dog: 30
 levels:

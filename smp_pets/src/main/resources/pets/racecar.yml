@@ -7,9 +7,6 @@ model: smp_racecar
 scale: 0.9
 speed: 1.8
 mount: walk
-sounds:
-  hurt: entity.iron_golem.repair
-  volume: 0.3
 unlock:
   racecar: 30
 levels:

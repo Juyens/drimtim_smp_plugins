@@ -7,10 +7,6 @@ model: smp_dragon
 scale: 0.9
 speed: 1.1
 mount: walk
-sounds:
-  ambient: entity.ender_dragon.growl
-  hurt: entity.ender_dragon.hurt
-  volume: 0.15
 unlock:
   dragon: 30
 levels:

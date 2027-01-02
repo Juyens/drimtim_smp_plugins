@@ -6,9 +6,6 @@ icon:
 model: christmas_cat_black
 speed: 1.2
 mount: walk
-sounds:
-  ambient: entity.cat.ambient
-  hurt: entity.cat.hurt
 unlock:
   cat: 25
 levels:

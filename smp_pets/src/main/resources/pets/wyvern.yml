@@ -7,10 +7,6 @@ model: smp_wyvern
 scale: 0.8
 speed: 1.1
 mount: walk
-sounds:
-  ambient: entity.phantom.ambient
-  hurt: entity.phantom.hurt
-  volume: 0.4
 unlock:
   wyvern: 30
 levels:
