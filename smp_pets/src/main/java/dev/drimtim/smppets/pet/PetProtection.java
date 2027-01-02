@@ -1,5 +1,7 @@
 package dev.drimtim.smppets.pet;
 
+import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
+import java.util.UUID;
 import org.bukkit.entity.Entity;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.EventHandler;
@@ -14,14 +16,17 @@ import org.bukkit.event.entity.EntityTransformEvent;
 import org.bukkit.event.entity.PlayerLeashEntityEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.inventory.EquipmentSlot;
 
-/** Keeps the mob under the model from being treated like an ordinary pig. */
+/** Keeps the mob under the model from being treated like an ordinary pig, and passes clicks on. */
 public final class PetProtection implements Listener {
 
     private final PetBodies bodies;
+    private final ActivePets pets;
 
-    public PetProtection(PetBodies bodies) {
+    public PetProtection(PetBodies bodies, ActivePets pets) {
         this.bodies = bodies;
+        this.pets = pets;
     }
 
     /** Regions that block animals would otherwise block pets. Use disabled-worlds for that. */
@@ -61,7 +66,23 @@ public final class PetProtection implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void onInteract(PlayerInteractEntityEvent event) {
-        protect(event.getRightClicked(), event);
+        UUID owner = bodies.ownerOf(event.getRightClicked());
+        if (owner != null) {
+            event.setCancelled(true);
+            // The same click comes again for the other hand.
+            if (event.getHand() == EquipmentSlot.HAND) {
+                pets.click(owner, event.getPlayer());
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onPunch(PrePlayerAttackEntityEvent event) {
+        UUID owner = bodies.ownerOf(event.getAttacked());
+        if (owner != null) {
+            event.setCancelled(true);
+            pets.punch(owner, event.getPlayer());
+        }
     }
 
     @EventHandler(priority = EventPriority.LOWEST)

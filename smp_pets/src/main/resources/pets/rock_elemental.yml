@@ -1,33 +1,33 @@
-name: "<gray>Rock Elemental"
-lore:
-  - "<gray>A friend you can lean on."
+# Every option is explained in EXAMPLE.txt. Apply changes with /pet reload.
+
+name: "Rock Elemental"
 icon:
   material: flint
 model: Troyis_rockElementalPet
 speed: 0.9
 mount: walk
+sounds:
+  hurt: entity.iron_golem.hurt
 unlock:
   rock: 30
 levels:
-  2: { rock: 10 }
-  3: { rock: 15 }
-  4: { rock: 20 }
-  5: { rock: 30 }
+  max: 19
+  cost: { rock: "3 + level" }
 
 abilities:
   sturdy:
-    description: "You are knocked back {10 + level * 4}% less"
+    description: "{10 + level * 2}% less knockback"
     trigger: passive
     effects:
       - type: attribute
         attribute: knockback_resistance
-        amount: (10 + level * 4) / 100
+        amount: (10 + level * 2) / 100
 
   stone_skin:
-    description: "{10 + level * 2}% chance to halve a hit"
+    description: "{10 + level}% chance to halve a hit"
     trigger: [defend-player, defend-mob]
     min-level: 2
-    chance: 10 + level * 2
+    chance: 10 + level
     cooldown: 4
     effects:
       - type: change-damage

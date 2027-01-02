@@ -1,21 +1,23 @@
-name: "<gold>Cat"
-lore:
-  - "<gray>It chose you, not the other way around."
+# Every option is explained in EXAMPLE.txt. Apply changes with /pet reload.
+
+name: "Cat"
 icon:
   material: string
 model: christmas_cat_black
 speed: 1.2
+mount: walk
+sounds:
+  ambient: entity.cat.ambient
+  hurt: entity.cat.hurt
 unlock:
   cat: 25
 levels:
-  2: { cat: 5 }
-  3: { cat: 10 }
-  4: { cat: 15 }
-  5: { cat: 25 }
+  max: 19
+  cost: { cat: "3 + level" }
 
 abilities:
   night_eyes:
-    description: "You see in the dark while sneaking"
+    description: "See in the dark while sneaking"
     trigger: passive
     condition: sneaking
     min-level: 3
@@ -24,10 +26,10 @@ abilities:
         effect: night_vision
 
   nine_lives:
-    description: "{5 + level}% chance to avoid a fatal hit"
+    description: "{5 + level * 0.5}% chance to avoid a fatal hit"
     trigger: [defend-player, defend-mob, fall-damage]
     condition: damage >= health
-    chance: 5 + level
+    chance: 5 + level * 0.5
     cooldown: 300
     effects:
       - type: cancel-damage
@@ -39,27 +41,27 @@ abilities:
 
 skins:
   elf:
-    name: "<white>Elf"
+    name: "Elf"
     model: christmas_cat_elf
     cost: { cat: 15 }
     icon: { material: lime_wool }
   gift:
-    name: "<white>Gift"
+    name: "Gift"
     model: christmas_cat_gift
     cost: { cat: 15 }
     icon: { material: red_wool }
   nutcracker:
-    name: "<white>Nutcracker"
+    name: "Nutcracker"
     model: christmas_cat_nutcracker
     cost: { cat: 15 }
     icon: { material: note_block }
   snowman:
-    name: "<white>Snowman"
+    name: "Snowman"
     model: christmas_cat_snowman
     cost: { cat: 15 }
     icon: { material: snowball }
   sugarcane:
-    name: "<white>Candy cane"
+    name: "Candy Cane"
     model: christmas_cat_sugarcane
     cost: { cat: 15 }
     icon: { material: sugar_cane }

@@ -7,11 +7,14 @@ import kr.toxicity.model.api.animation.AnimationModifier;
 import kr.toxicity.model.api.bone.BoneTags;
 import kr.toxicity.model.api.bone.RenderedBone;
 import kr.toxicity.model.api.bukkit.platform.BukkitAdapter;
+import kr.toxicity.model.api.data.blueprint.ModelBoundingBox;
 import kr.toxicity.model.api.data.renderer.ModelRenderer;
+import kr.toxicity.model.api.data.renderer.RendererGroup;
 import kr.toxicity.model.api.event.hitbox.HitBoxDamagedEvent;
 import kr.toxicity.model.api.event.hitbox.HitBoxInteractAtEvent;
 import kr.toxicity.model.api.mount.MountControllers;
 import kr.toxicity.model.api.nms.HitBox;
+import kr.toxicity.model.api.nms.ModelInteractionHand;
 import kr.toxicity.model.api.texture.TextureIdentifier;
 import kr.toxicity.model.api.tracker.EntityTracker;
 import kr.toxicity.model.api.tracker.ModelScaler;
@@ -46,12 +49,27 @@ public final class BetterModelPets implements PetModels {
         tracker.listenHitBox(HitBoxInteractAtEvent.class, event -> {
             event.setCancelled(true);
             Player player = Bukkit.getPlayer(event.getWho().uuid());
-            if (player != null) {
+            if (player != null && event.getHand() == ModelInteractionHand.RIGHT) {
                 onClick.accept(player);
             }
         });
         tracker.listenHitBox(HitBoxDamagedEvent.class, event -> event.setCancelled(true));
-        return new Model(tracker);
+        return new Model(tracker, top(renderer) * look.scale());
+    }
+
+    /**
+     * How high the highest part reaches, in blocks. {@link EntityTracker#height()} is of no use
+     * here: it is where the head starts.
+     */
+    private static double top(ModelRenderer renderer) {
+        double top = 0;
+        for (RendererGroup bone : renderer.flatten().toList()) {
+            ModelBoundingBox box = bone.getHitBox();
+            if (box != null) {
+                top = Math.max(top, bone.getPosition().y() + box.maxY());
+            }
+        }
+        return top == 0 ? 1 : top;
     }
 
     /** BetterModel lowercases file names, so either spelling works in the pet files. */
@@ -60,16 +78,11 @@ public final class BetterModelPets implements PetModels {
         return exact != null ? exact : BetterModel.modelOrNull(name.toLowerCase(Locale.ROOT));
     }
 
-    private record Model(EntityTracker tracker) implements PetModel {
+    private record Model(EntityTracker tracker, double height) implements PetModel {
 
         @Override
         public boolean isOpen() {
             return !tracker.isClosed();
-        }
-
-        @Override
-        public double height() {
-            return tracker.height();
         }
 
         @Override

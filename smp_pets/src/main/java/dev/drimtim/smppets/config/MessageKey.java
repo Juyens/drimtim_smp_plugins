@@ -2,6 +2,11 @@ package dev.drimtim.smppets.config;
 
 /** Every message in messages.yml. */
 public enum MessageKey {
+    HELP_HEADER("help.header"),
+    HELP_PLAYER("help.player"),
+    HELP_ADMIN("help.admin"),
+    HELP_FOOTER("help.footer"),
+
     ERROR_STORAGE("error.storage"),
     ERROR_LOADING("error.loading"),
     ERROR_NO_SUCH_PET("error.no-such-pet"),
@@ -29,6 +34,8 @@ public enum MessageKey {
     PET_NAME_BLOCKED("pet.name-blocked"),
     PET_RENAME_PROMPT("pet.rename-prompt"),
     PET_MAX_LEVEL("pet.max-level"),
+    PET_NO_SKINS("pet.no-skins"),
+    PET_RENAME_CANCELLED("pet.rename-cancelled"),
 
     FRAGMENTS_REDEEMED("fragments.redeemed"),
     FRAGMENTS_RECEIVED("fragments.received"),
@@ -37,57 +44,35 @@ public enum MessageKey {
     FRAGMENTS_EMPTY("fragments.empty"),
     FRAGMENTS_UNKNOWN_ITEM("fragments.unknown-item"),
 
-    ADMIN_HELP("admin.help"),
     ADMIN_BALANCE_SET("admin.balance-set"),
     ADMIN_ITEMS_GIVEN("admin.items-given"),
     ADMIN_PET_GRANTED("admin.pet-granted"),
     ADMIN_PET_REVOKED("admin.pet-revoked"),
     ADMIN_LEVEL_SET("admin.level-set"),
+    ADMIN_DISMISSED("admin.dismissed"),
+    ADMIN_OPENED("admin.opened"),
+    ADMIN_LIST_TITLE("admin.list-title"),
+    ADMIN_LIST_LINE("admin.list-line"),
+    ADMIN_DISPLAYED("admin.displayed"),
+    ADMIN_NO_MODEL("admin.no-model"),
+    ADMIN_DISPLAYS_CLEARED("admin.displays-cleared"),
     ADMIN_RELOADED("admin.reloaded"),
     ADMIN_RELOAD_FAILED("admin.reload-failed"),
     ADMIN_VIEW_TITLE("admin.view-title"),
     ADMIN_VIEW_PET("admin.view-pet"),
 
-    MENU_COLLECTION_TITLE("menu.collection.title"),
-    MENU_COLLECTION_LOCKED("menu.collection.locked"),
-    MENU_COLLECTION_READY("menu.collection.ready"),
-    MENU_COLLECTION_SUMMON("menu.collection.summon"),
-    MENU_COLLECTION_DISMISS("menu.collection.dismiss"),
-    MENU_COLLECTION_OPTIONS("menu.collection.options"),
-    MENU_COLLECTION_LEVEL("menu.collection.level"),
-    MENU_COLLECTION_COST("menu.collection.cost"),
-    MENU_COLLECTION_ABILITIES("menu.collection.abilities"),
-    MENU_COLLECTION_ABILITY("menu.collection.ability"),
-    MENU_COLLECTION_ABILITY_LOCKED("menu.collection.ability-locked"),
-    MENU_COLLECTION_FREE("menu.collection.free"),
-
+    MENU_NO_ABILITIES("menu.no-abilities"),
+    MENU_ABILITY("menu.ability"),
+    MENU_ABILITY_LOCKED("menu.ability-locked"),
     MENU_PROGRESS("menu.progress"),
     MENU_PROGRESS_DONE("menu.progress-done"),
-
-    MENU_PET_TITLE("menu.pet.title"),
-    MENU_PET_SUMMON("menu.pet.summon"),
-    MENU_PET_DISMISS("menu.pet.dismiss"),
-    MENU_PET_SIT("menu.pet.sit"),
-    MENU_PET_FOLLOW("menu.pet.follow"),
-    MENU_PET_RIDE("menu.pet.ride"),
-    MENU_PET_RENAME("menu.pet.rename"),
-    MENU_PET_SKINS("menu.pet.skins"),
-    MENU_PET_LEVEL_UP("menu.pet.level-up"),
-    MENU_PET_LEVEL_UP_HINT("menu.pet.level-up-hint"),
-    MENU_PET_LEVEL_LOCKED("menu.pet.level-locked"),
-    MENU_PET_MAX_LEVEL("menu.pet.max-level"),
-
-    MENU_SKINS_TITLE("menu.skins.title"),
-    MENU_SKINS_DEFAULT("menu.skins.default"),
-    MENU_SKINS_IN_USE("menu.skins.in-use"),
-    MENU_SKINS_USE("menu.skins.use"),
-    MENU_SKINS_READY("menu.skins.ready"),
-    MENU_SKINS_LOCKED("menu.skins.locked"),
-    MENU_SKINS_NO_PERMISSION("menu.skins.no-permission"),
-
-    MENU_PREVIOUS("menu.previous"),
-    MENU_NEXT("menu.next"),
-    MENU_BACK("menu.back");
+    MENU_ORIGINAL_SKIN("menu.original-skin"),
+    MENU_STATUS_OWNED("menu.status.owned"),
+    MENU_STATUS_READY("menu.status.ready"),
+    MENU_STATUS_LOCKED("menu.status.locked"),
+    MENU_STATUS_IN_USE("menu.status.in-use"),
+    MENU_STATUS_USE("menu.status.use"),
+    MENU_STATUS_NO_PERMISSION("menu.status.no-permission");
 
     private final String path;
 

@@ -9,6 +9,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import dev.drimtim.smppets.Tasks;
@@ -19,6 +20,7 @@ import dev.drimtim.smppets.fragment.FragmentService;
 import dev.drimtim.smppets.fragment.FragmentType;
 import dev.drimtim.smppets.menu.Menus;
 import dev.drimtim.smppets.pet.ActivePets;
+import dev.drimtim.smppets.pet.Displays;
 import dev.drimtim.smppets.pet.OwnerCache;
 import dev.drimtim.smppets.pet.PetService;
 import dev.drimtim.smppets.pet.PetType;
@@ -51,6 +53,7 @@ public final class PetCommand {
     private static final String LEVEL = "level";
     private static final String NAME = "name";
     private static final int MAX_ITEMS = 64 * 36;
+    private static final double DISPLAY_RADIUS = 10;
 
     private final Server server;
     private final Configuration configuration;
@@ -60,6 +63,7 @@ public final class PetCommand {
     private final PetService service;
     private final FragmentService fragments;
     private final Menus menus;
+    private final Displays displays;
     private final Runnable onReload;
     private final Logger logger;
 
@@ -73,6 +77,7 @@ public final class PetCommand {
             PetService service,
             FragmentService fragments,
             Menus menus,
+            Displays displays,
             Runnable onReload,
             Logger logger) {
         this.server = server;
@@ -83,6 +88,7 @@ public final class PetCommand {
         this.service = service;
         this.fragments = fragments;
         this.menus = menus;
+        this.displays = displays;
         this.onReload = onReload;
         this.logger = logger;
     }
@@ -90,8 +96,9 @@ public final class PetCommand {
     public LiteralCommandNode<CommandSourceStack> build() {
         return Commands.literal("pet")
                 .requires(source -> source.getSender().hasPermission(USE) || source.getSender().hasPermission(ADMIN))
-                .executes(asPlayer(menus::openCollection))
-                .then(playerOnly("menu").executes(asPlayer(menus::openActive)))
+                .executes(asPlayer(menus::openMain))
+                .then(playerOnly("menu").executes(asPlayer(menus::openPet)))
+                .then(playerOnly("unlock").executes(asPlayer(menus::openUnlock)))
                 .then(playerOnly("summon").then(pet().executes(this::summon)))
                 .then(playerOnly("dismiss").executes(asPlayer(service::dismiss)))
                 .then(playerOnly("sit").executes(asPlayer(service::toggleSitting)))
@@ -107,10 +114,12 @@ public final class PetCommand {
                 .then(admin("revoke").then(player().then(pet().executes(this::revoke))))
                 .then(admin("level").then(player().then(pet().then(
                         Commands.argument(LEVEL, IntegerArgumentType.integer(1)).executes(this::setLevel)))))
-                .then(admin("help").executes(context -> {
-                    send(context, MessageKey.ADMIN_HELP);
-                    return Command.SINGLE_SUCCESS;
-                }))
+                .then(Commands.literal("help").executes(this::help))
+                .then(admin("list").executes(this::list))
+                .then(admin("despawn").then(player().executes(this::despawn)))
+                .then(admin("open").then(player().executes(this::open)))
+                .then(admin("display").then(pet().executes(this::display)))
+                .then(admin("cleardisplays").executes(this::clearDisplays))
                 .then(admin("reload").executes(this::reload))
                 .build();
     }
@@ -137,6 +146,16 @@ public final class PetCommand {
                 .then(admin("item").then(player().then(fragment().then(
                         Commands.argument(AMOUNT, IntegerArgumentType.integer(1, MAX_ITEMS))
                                 .executes(this::giveItems)))));
+    }
+
+    private int help(CommandContext<CommandSourceStack> context) {
+        send(context, MessageKey.HELP_HEADER);
+        send(context, MessageKey.HELP_PLAYER);
+        if (context.getSource().getSender().hasPermission(ADMIN)) {
+            send(context, MessageKey.HELP_ADMIN);
+        }
+        send(context, MessageKey.HELP_FOOTER);
+        return Command.SINGLE_SUCCESS;
     }
 
     private int summon(CommandContext<CommandSourceStack> context) {
@@ -221,15 +240,58 @@ public final class PetCommand {
         });
     }
 
-    private int giveItems(CommandContext<CommandSourceStack> context) {
-        FragmentType type = fragmentOf(context);
+    private int list(CommandContext<CommandSourceStack> context) {
+        Collection<PetType> types = configuration.catalog().pets().values();
+        send(context, MessageKey.ADMIN_LIST_TITLE, text("count", types.size()));
+        types.forEach(type -> send(context, MessageKey.ADMIN_LIST_LINE,
+                text("id", type.id()), component("pet", Messages.format(type.name()))));
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private int despawn(CommandContext<CommandSourceStack> context) {
+        return change(context, data -> repository.setActive(data.id(), null),
+                data -> send(context, MessageKey.ADMIN_DISMISSED, text("player", data.name())));
+    }
+
+    private int open(CommandContext<CommandSourceStack> context) {
+        Player player = onlinePlayer(context);
+        if (player == null) {
+            return 0;
+        }
+        menus.openMain(player);
+        send(context, MessageKey.ADMIN_OPENED, text("player", player.getName()));
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private int display(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        PetType type = petOf(context);
+        if (type == null) {
+            return 0;
+        }
+        return asPlayer(player -> send(context, displays.create(player.getLocation(), type)
+                        ? MessageKey.ADMIN_DISPLAYED
+                        : MessageKey.ADMIN_NO_MODEL,
+                component("pet", Messages.format(type.name())))).run(context);
+    }
+
+    private int clearDisplays(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        return asPlayer(player -> send(context, MessageKey.ADMIN_DISPLAYS_CLEARED,
+                text("count", displays.removeNear(player, DISPLAY_RADIUS)))).run(context);
+    }
+
+    private @Nullable Player onlinePlayer(CommandContext<CommandSourceStack> context) {
         String name = StringArgumentType.getString(context, PLAYER);
         Player player = server.getPlayerExact(name);
         if (player == null) {
             send(context, MessageKey.ERROR_NO_SUCH_PLAYER, text("player", name));
-            return 0;
         }
-        if (type == null) {
+        return player;
+    }
+
+    private int giveItems(CommandContext<CommandSourceStack> context) {
+        FragmentType type = fragmentOf(context);
+        Player player = type == null ? null : onlinePlayer(context);
+        if (type == null || player == null) {
             return 0;
         }
         fragments.giveItems(player, type, amountOf(context));

@@ -5,6 +5,7 @@ import dev.drimtim.smppets.config.Yaml;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import org.bukkit.Keyed;
@@ -17,6 +18,7 @@ public final class EffectConfig {
     private final String path;
     private final Set<Trigger> triggers;
     private final Set<String> read = new HashSet<>();
+    private boolean immediate;
 
     EffectConfig(Map<?, ?> values, String path, Set<Trigger> triggers) {
         this.values = values;
@@ -92,11 +94,45 @@ public final class EffectConfig {
 
     /** For effects that change the hit itself, which only some triggers have. */
     public void requireDamage(String effect) throws ConfigException {
+        immediate = true;
         for (Trigger trigger : triggers) {
             if (!trigger.hasDamage()) {
                 throw new ConfigException(path + ": " + effect + " needs a trigger with damage");
             }
         }
+    }
+
+    void requireDrops(String effect) throws ConfigException {
+        immediate = true;
+        if (!triggers.stream().allMatch(Trigger::hasDrops)) {
+            throw new ConfigException(path + ": " + effect + " needs the trigger block-drops or kill-mob");
+        }
+    }
+
+    void requireCancellable(String effect) throws ConfigException {
+        immediate = true;
+        if (!triggers.stream().allMatch(Trigger::isCancellable)) {
+            throw new ConfigException(path + ": " + effect + " needs a trigger that can be stopped");
+        }
+    }
+
+    void requireTrigger(String effect, Trigger trigger) throws ConfigException {
+        immediate = true;
+        if (!triggers.equals(Set.of(trigger))) {
+            throw new ConfigException(path + ": " + effect + " only works with the trigger "
+                    + trigger.name().toLowerCase(Locale.ROOT).replace('_', '-'));
+        }
+    }
+
+    void requirePassive(String effect) throws ConfigException {
+        if (!isPassive()) {
+            throw new ConfigException(path + ": " + effect + " only works in passive abilities");
+        }
+    }
+
+    /** Whether it changes what set it off, which is over after a wait. */
+    boolean isImmediate() {
+        return immediate;
     }
 
     public boolean isPassive() {

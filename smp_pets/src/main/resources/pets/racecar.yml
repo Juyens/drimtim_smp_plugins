@@ -1,0 +1,26 @@
+# Every option is explained in EXAMPLE.txt. Apply changes with /pet reload.
+
+name: "Racecar"
+icon:
+  material: minecart
+model: smp_racecar
+scale: 0.9
+speed: 1.8
+mount: walk
+sounds:
+  hurt: entity.iron_golem.repair
+  volume: 0.3
+unlock:
+  racecar: 30
+levels:
+  max: 19
+  cost: { racecar: "3 + level" }
+
+abilities:
+  nitro:
+    description: "Permanent Speed {floor((level + 1) / 8) + 1}"
+    trigger: passive
+    effects:
+      - type: potion
+        effect: speed
+        amplifier: floor((level + 1) / 8)

@@ -7,7 +7,8 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.Event;
+import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.plugin.Plugin;
 import org.jspecify.annotations.Nullable;
 
@@ -16,14 +17,16 @@ public final class AbilityEngine {
 
     private final Plugin plugin;
     private final ActivePets pets;
+    private final EffectTools tools;
     private final Cooldowns cooldowns = new Cooldowns(Clock.systemUTC());
 
     /** Damage dealt by an ability must not set off more abilities, or two pets could loop forever. */
     private boolean running;
 
-    public AbilityEngine(Plugin plugin, ActivePets pets) {
+    public AbilityEngine(Plugin plugin, ActivePets pets, EffectTools tools) {
         this.plugin = plugin;
         this.pets = pets;
+        this.tools = tools;
     }
 
     public void fire(Trigger trigger, Player owner) {
@@ -31,16 +34,22 @@ public final class AbilityEngine {
     }
 
     public void fire(
-            Trigger trigger, Player owner, @Nullable LivingEntity other, @Nullable EntityDamageEvent damage) {
+            Trigger trigger, Player owner, @Nullable LivingEntity other, @Nullable Event event) {
         ActivePet pet = pets.of(owner);
-        if (pet == null || running) {
+        if (pet == null || running || tools.isQuiet() || tools.areDisabled(owner)
+                || trigger == Trigger.MINE && tools.isBreaking()) {
             return;
         }
         for (Ability ability : pet.type().abilities()) {
-            if (ability.triggers().contains(trigger) && isAllowed(ability, pet)) {
-                attempt(ability, context(ability, pet, other, damage));
+            if (ability.triggers().contains(trigger) && isAllowed(ability, pet) && matchesCommand(ability, event)) {
+                attempt(ability, context(ability, pet, other, event));
             }
         }
+    }
+
+    private static boolean matchesCommand(Ability ability, @Nullable Event event) {
+        return !(event instanceof PlayerCommandPreprocessEvent command)
+                || command.getMessage().substring(1).equalsIgnoreCase(ability.command());
     }
 
     private void attempt(Ability ability, EffectContext context) {
@@ -51,6 +60,10 @@ public final class AbilityEngine {
             return;
         }
         cooldowns.start(cooldown, context.evaluate(ability.cooldown()));
+        if (context.event() instanceof PlayerCommandPreprocessEvent command) {
+            // It is not a real command, so the server would say that it does not exist.
+            command.setCancelled(true);
+        }
         for (Ability.Step step : ability.steps()) {
             if (step.delayTicks() == 0) {
                 run(ability, step, context);
@@ -119,7 +132,7 @@ public final class AbilityEngine {
     }
 
     private static EffectContext context(
-            Ability ability, ActivePet pet, @Nullable LivingEntity other, @Nullable EntityDamageEvent damage) {
+            Ability ability, ActivePet pet, @Nullable LivingEntity other, @Nullable Event event) {
         return new EffectContext(
                 pet.owner(),
                 pet,
@@ -127,6 +140,6 @@ public final class AbilityEngine {
                 pet.data().level(),
                 ability.triggers().contains(Trigger.PASSIVE),
                 other,
-                damage);
+                event);
     }
 }

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -51,6 +52,16 @@ class BundledFilesTest {
             unused.remove(key.path());
         }
         assertEquals(Set.of(), unused);
+    }
+
+    @Test
+    void helpKeepsItsBracketsAndClicks() throws Exception {
+        YamlConfiguration yaml = load("messages.yml");
+        Messages messages = Messages.from(yaml, yaml);
+        String shown = PlainTextComponentSerializer.plainText().serialize(messages.get(MessageKey.HELP_ADMIN));
+        assertTrue(shown.contains("/pet fragments give <player> <type> <amount> - "), shown);
+        assertFalse(shown.contains("click:"), shown);
+        assertEquals(14, shown.lines().count());
     }
 
     @Test

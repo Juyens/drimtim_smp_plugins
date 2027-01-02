@@ -1,5 +1,6 @@
 # SMPPets settings. Apply changes with /pet reload.
-# Pets are in the pets folder, fragments in fragments.yml and texts in messages.yml.
+# Pets are in the pets folder, which has an EXAMPLE.txt with every option. Fragments are in
+# fragments.yml, texts in messages.yml and menus in the menus folder.
 
 # Bring out the last pet a player used when they join.
 summon-on-join: true
@@ -11,14 +12,30 @@ sneak-to-open: false
 # clicking while sneaking redeems the stack.
 redeem-whole-stack: false
 
+# Ask for the permission smppets.unlock.<pet> to unlock each pet, besides the fragments.
+unlock-permissions: false
+
+# Lend a pet to whoever has the permission smppets.pet.<pet>, for ranks and the like. They
+# keep its level and name, but not the pet if they lose the permission. Remember that
+# players with the permission * have all of them.
+pet-permissions: false
+
+# Leave out of the menu the skins whose permission the player doesn't have.
+hide-locked-skins: false
+
+# Played only to the player. Names as in /playsound. Leave one empty for no sound.
+sounds:
+  menu-click: ui.button.click
+  pet-click: block.shulker_box.open
+
 # Blocks between a pet and its owner. Each one must be higher than the one before.
 follow:
   # It starts walking past this distance.
-  start: 4
+  start: 3
   # It speeds up past this one.
-  hurry: 9
+  hurry: 6
   # It teleports past this one.
-  teleport: 18
+  teleport: 15
 
 # Worlds without pets. They come back when the player leaves.
 disabled-worlds: []

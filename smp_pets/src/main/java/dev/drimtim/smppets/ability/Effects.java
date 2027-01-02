@@ -1,12 +1,15 @@
 package dev.drimtim.smppets.ability;
 
+import static dev.drimtim.smppets.ability.EffectFactory.forPlayers;
+import static dev.drimtim.smppets.ability.EffectFactory.ticks;
+
 import dev.drimtim.smppets.config.ConfigException;
 import dev.drimtim.smppets.config.Messages;
 import dev.drimtim.smppets.config.Yaml;
-import dev.drimtim.smppets.item.ItemSpec;
 import io.papermc.paper.registry.RegistryKey;
 import java.time.Duration;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
@@ -20,25 +23,16 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.Damageable;
+import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
 
-/** Every effect abilities can use. To add one, write its factory and put it in the table. */
-final class Effects {
-
-    /** Marks effects that only make sense while the hit is being resolved. */
-    interface ChangesDamage extends Effect {
-    }
-
-    @FunctionalInterface
-    private interface Factory {
-        Effect create(EffectConfig config) throws ConfigException;
-    }
+/** Every effect abilities can use. To add one, write its factory and put it in a table. */
+public final class Effects {
 
     /**
      * Passive potions are renewed before they run out instead of lasting forever, so none
@@ -48,7 +42,18 @@ final class Effects {
 
     private static final double MAX_SPEED = 4;
 
-    private static final Map<String, Factory> FACTORIES = new TreeMap<>(Map.ofEntries(
+    private static final Set<String> PASSIVE = Set.of("potion", "attribute", "fly", "permission");
+
+    private final Map<String, EffectFactory> factories = new TreeMap<>(basic());
+
+    public Effects(EffectTools tools) {
+        factories.putAll(CombatEffects.all(tools));
+        factories.putAll(ItemEffects.all(tools));
+        factories.putAll(PlayerEffects.all(tools));
+    }
+
+    private static Map<String, EffectFactory> basic() {
+        return Map.ofEntries(
             Map.entry("potion", Effects::potion),
             Map.entry("cure", Effects::cure),
             Map.entry("attribute", Effects::attribute),
@@ -59,6 +64,7 @@ final class Effects {
             Map.entry("burn", Effects::burn),
             Map.entry("extinguish", config -> (context, target) -> target.setFireTicks(0)),
             Map.entry("freeze", Effects::freeze),
+            Map.entry("thaw", config -> (context, target) -> target.setFreezeTicks(0)),
             Map.entry("lightning", Effects::lightning),
             Map.entry("explode", Effects::explode),
             Map.entry("push", config -> knockback(config, 1)),
@@ -77,19 +83,17 @@ final class Effects {
             Map.entry("action-bar", Effects::actionBar),
             Map.entry("title", Effects::title),
             Map.entry("command", Effects::command),
-            Map.entry("animation", Effects::animation)));
-
-    private Effects() {
+            Map.entry("animation", Effects::animation));
     }
 
-    static Effect create(String type, EffectConfig config) throws ConfigException {
-        Factory factory = FACTORIES.get(type);
+    Effect create(String type, EffectConfig config) throws ConfigException {
+        EffectFactory factory = factories.get(type);
         if (factory == null) {
             throw new ConfigException(config.path("type") + ": there is no effect \"" + type + "\", use one of "
-                    + FACTORIES.keySet() + " or wait");
+                    + factories.keySet() + " or wait");
         }
-        if (config.isPassive() && !type.equals("potion") && !type.equals("attribute")) {
-            throw new ConfigException(config.path("type") + ": passive abilities can only use potion and attribute");
+        if (config.isPassive() && !PASSIVE.contains(type)) {
+            throw new ConfigException(config.path("type") + ": passive abilities can only use " + PASSIVE);
         }
         return factory.create(config);
     }
@@ -133,14 +137,16 @@ final class Effects {
         Expression amount = config.formula("amount");
         AttributeModifier.Operation operation =
                 config.constant("operation", AttributeModifier.Operation.class, AttributeModifier.Operation.ADD_NUMBER);
-        if (!config.isPassive()) {
-            throw new ConfigException(config.path("type") + ": attribute only works in passive abilities");
-        }
+        Expression duration = config.isPassive() ? null : config.formula("ticks");
         return new Effect() {
             @Override
             public void apply(EffectContext context, LivingEntity target) {
                 AttributeInstance instance = target.getAttribute(attribute);
                 if (instance != null) {
+                    if (duration != null) {
+                        Bukkit.getScheduler().runTaskLater(JavaPlugin.getProvidingPlugin(Effects.class),
+                                () -> revert(context, target), Math.max(1, ticks(context, duration)));
+                    }
                     NamespacedKey key = key(context);
                     instance.removeModifier(key);
                     // Transient modifiers are not saved with the player, so a crash can't make them permanent.
@@ -192,7 +198,7 @@ final class Effects {
         config.requireDamage("change-damage");
         Expression multiply = config.formula("multiply", 1);
         Expression add = config.formula("add", 0);
-        return (ChangesDamage) (context, target) -> {
+        return (context, target) -> {
             if (context.damage() != null) {
                 double value = context.damage().getDamage() * context.evaluate(multiply) + context.evaluate(add);
                 context.damage().setDamage(Math.max(0, value));
@@ -202,7 +208,7 @@ final class Effects {
 
     private static Effect cancelDamage(EffectConfig config) throws ConfigException {
         config.requireDamage("cancel-damage");
-        return (ChangesDamage) (context, target) -> {
+        return (context, target) -> {
             if (context.damage() != null) {
                 context.damage().setCancelled(true);
             }
@@ -328,17 +334,12 @@ final class Effects {
     }
 
     private static Effect giveItem(EffectConfig config) throws ConfigException {
-        String name = config.string("material");
-        Material material = Material.matchMaterial(name);
-        if (material == null || !material.isItem() || material.isAir()) {
-            throw new ConfigException(config.path("material") + ": \"" + name + "\" is not an item");
-        }
+        Material material = EffectFactory.item(config);
         Expression amount = config.formula("amount", 1);
-        ItemSpec spec = ItemSpec.of(material);
         return forPlayers((context, player) -> {
             int count = (int) Math.clamp(context.evaluate(amount), 0, 64);
             if (count > 0) {
-                player.give(ItemStack.of(spec.material(), count));
+                player.give(ItemStack.of(material, count));
             }
         });
     }
@@ -399,22 +400,5 @@ final class Effects {
     private static Effect animation(EffectConfig config) throws ConfigException {
         String name = config.string("animation");
         return (context, target) -> context.pet().animate(name);
-    }
-
-    @FunctionalInterface
-    private interface PlayerEffect {
-        void apply(EffectContext context, Player player);
-    }
-
-    private static Effect forPlayers(PlayerEffect effect) {
-        return (context, target) -> {
-            if (target instanceof Player player) {
-                effect.apply(context, player);
-            }
-        };
-    }
-
-    private static int ticks(EffectContext context, Expression duration) {
-        return (int) Math.clamp(context.evaluate(duration), 0, 20 * 60 * 60);
     }
 }

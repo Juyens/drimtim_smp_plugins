@@ -1,7 +1,10 @@
 package dev.drimtim.smppets.pet;
 
 import dev.drimtim.smppets.ability.AbilityEngine;
+import dev.drimtim.smppets.ability.EffectTools;
 import dev.drimtim.smppets.ability.Trigger;
+import dev.drimtim.smppets.api.PetDespawnEvent;
+import dev.drimtim.smppets.api.PetSpawnEvent;
 import dev.drimtim.smppets.config.Configuration;
 import dev.drimtim.smppets.config.MessageKey;
 import dev.drimtim.smppets.config.Messages;
@@ -17,7 +20,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Consumer;
+import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -40,9 +45,13 @@ public final class ActivePets {
     private static final int PASSIVE_TICKS = 100;
     private static final int RETRY_TICKS = 100;
 
+    /** On average. */
+    private static final int AMBIENT_SECONDS = 12;
+
     private final Plugin plugin;
     private final Configuration configuration;
     private final OwnerCache owners;
+    private final PetAccess access;
     private final PetBodies bodies;
     private final PetModels models;
     private final AbilityEngine abilities;
@@ -53,13 +62,15 @@ public final class ActivePets {
     private int ticks;
 
     public ActivePets(
-            Plugin plugin, Configuration configuration, OwnerCache owners, PetBodies bodies, PetModels models) {
+            Plugin plugin, Configuration configuration, OwnerCache owners, PetAccess access, PetBodies bodies,
+            PetModels models, EffectTools tools) {
         this.plugin = plugin;
         this.configuration = configuration;
         this.owners = owners;
+        this.access = access;
         this.bodies = bodies;
         this.models = models;
-        this.abilities = new AbilityEngine(plugin, this);
+        this.abilities = new AbilityEngine(plugin, this, tools);
     }
 
     public void start() {
@@ -71,6 +82,13 @@ public final class ActivePets {
                 sync(player);
             }
         });
+    }
+
+    void punch(UUID owner, Player attacker) {
+        ActivePet pet = pets.get(owner);
+        if (pet != null) {
+            pet.punch(attacker);
+        }
     }
 
     /** @param onClick receives each owner who clicks their own pet */
@@ -91,6 +109,7 @@ public final class ActivePets {
         if (pet != null) {
             abilities.stopPassives(pet);
             pet.remove();
+            new PetDespawnEvent(player, pet.type().id()).callEvent();
         }
         retryAt.remove(player.getUniqueId());
     }
@@ -125,12 +144,15 @@ public final class ActivePets {
         }
         if (ticks % TICKS_PER_SECOND == 0) {
             abilities.fire(Trigger.REPEATING, pet.owner());
+            if (ThreadLocalRandom.current().nextInt(AMBIENT_SECONDS) == 0) {
+                pet.playAmbient();
+            }
         }
     }
 
     private void sync(Player player) {
         OwnerData owner = owners.of(player);
-        OwnedPet chosen = owner == null || !canAppear(player) ? null : owner.activePet();
+        OwnedPet chosen = owner == null || !canAppear(player) ? null : access.active(player, owner);
         PetType type = chosen == null ? null : configuration.catalog().pets().get(chosen.pet());
 
         ActivePet current = of(player);
@@ -161,8 +183,8 @@ public final class ActivePets {
         Location near = waiting == null ? SafeSpot.near(player) : waiting;
         Location spot = near == null ? player.getLocation() : near;
         Look look = type.look(data.skin());
-        Pig body = bodies.spawnBody(spot, type.speed());
-        PetModel model = body.isValid() ? models.attach(body, look, clicker -> click(player, clicker)) : null;
+        Pig body = bodies.spawnBody(player, spot, type.speed());
+        PetModel model = body.isValid() ? models.attach(body, look, clicker -> click(player.getUniqueId(), clicker)) : null;
         if (model == null) {
             body.remove();
             // BetterModel may still be loading, so this is not an error until it stays that way.
@@ -174,16 +196,26 @@ public final class ActivePets {
             }
             return;
         }
-        ActivePet pet = new ActivePet(player, type, data, body, bodies.spawnLabel(spot), model);
+        ActivePet pet = new ActivePet(player, type, data, body, bodies.spawnLabel(player, spot), model);
         pets.put(player.getUniqueId(), pet);
         pet.update(data, name(player, type, data));
         pet.setSitting(waiting != null);
         abilities.refreshPassives(pet);
+        abilities.fire(Trigger.SUMMON, player);
+        new PetSpawnEvent(player, type.id(), body).callEvent();
     }
 
-    private void click(Player owner, Player clicker) {
-        if (clicker.equals(owner) && (!configuration.settings().sneakToOpen() || clicker.isSneaking())) {
+    /** Clicks can reach either the model or the mob under it, whichever the player's aim finds first. */
+    void click(UUID owner, Player clicker) {
+        if (clicker.getUniqueId().equals(owner) && (!configuration.settings().sneakToOpen() || clicker.isSneaking())) {
+            play(clicker, configuration.settings().petSound());
             onClick.accept(clicker);
+        }
+    }
+
+    private static void play(Player player, @Nullable Sound sound) {
+        if (sound != null) {
+            player.playSound(sound);
         }
     }
 

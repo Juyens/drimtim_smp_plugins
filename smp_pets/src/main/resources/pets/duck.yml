@@ -1,131 +1,131 @@
-name: "<yellow>Duck"
-lore:
-  - "<gray>Quack."
+# Every option is explained in EXAMPLE.txt. Apply changes with /pet reload.
+
+name: "Duck"
 icon:
   material: feather
 model: rduck_original
+mount: walk
+sounds:
+  ambient: entity.chicken.ambient
+  hurt: entity.chicken.hurt
 unlock:
   duck: 20
 levels:
-  2: { duck: 5 }
-  3: { duck: 10 }
-  4: { duck: 15 }
-  5: { duck: 20 }
+  max: 19
+  cost: { duck: "3 + level" }
 
 abilities:
   swimmer:
-    description: "You swim {10 + level * 5}% faster"
+    description: "Swim {10 + level * 3}% faster"
     trigger: passive
     effects:
       - type: attribute
         attribute: water_movement_efficiency
-        amount: (10 + level * 5) / 100
+        amount: (10 + level * 3) / 100
 
   lucky_catch:
-    description: "Extra experience when you fish"
+    description: "Extra experience when fishing"
     trigger: fish
     min-level: 2
     effects:
       - type: experience
-        amount: 2 + level * 2
+        amount: 2 + level
       - type: animation
         animation: joy
 
-# Other looks. Each one is another model, or another texture of the same model with
-# "texture: group:name". Without a cost it is free, and "permission" limits who can use it.
 skins:
   pirate:
-    name: "<white>Pirate"
+    name: "Pirate"
     model: rduck_pirate
     cost: { duck: 10 }
     icon: { material: black_banner }
   astro:
-    name: "<white>Astronaut"
+    name: "Astronaut"
     model: rduck_astro
     cost: { duck: 10 }
     icon: { material: glass }
   chef:
-    name: "<white>Chef"
+    name: "Chef"
     model: rduck_chef
     cost: { duck: 10 }
     icon: { material: baked_potato }
   miner:
-    name: "<white>Miner"
+    name: "Miner"
     model: rduck_miner
     cost: { duck: 10 }
     icon: { material: iron_pickaxe }
   soldier:
-    name: "<white>Soldier"
+    name: "Soldier"
     model: rduck_soldier
     cost: { duck: 10 }
     icon: { material: iron_helmet }
   construction:
-    name: "<white>Builder"
+    name: "Builder"
     model: rduck_construction
     cost: { duck: 10 }
     icon: { material: bricks }
   farmerhat:
-    name: "<white>Farmer"
+    name: "Farmer"
     model: rduck_farmerhat
     cost: { duck: 10 }
     icon: { material: wheat }
   cowboyhat:
-    name: "<white>Cowboy"
+    name: "Cowboy"
     model: rduck_cowboyhat
     cost: { duck: 10 }
     icon: { material: leather }
   boater:
-    name: "<white>Boater"
+    name: "Boater"
     model: rduck_boater
     cost: { duck: 10 }
     icon: { material: oak_boat }
   top_hat:
-    name: "<white>Top hat"
+    name: "Top Hat"
     model: rduck_top_hat
     cost: { duck: 10 }
     icon: { material: black_wool }
   tuxedo:
-    name: "<white>Tuxedo"
+    name: "Tuxedo"
     model: rduck_tuxedo
     cost: { duck: 10 }
     icon: { material: black_concrete }
   bride:
-    name: "<white>Bride"
+    name: "Bride"
     model: rduck_bride
     cost: { duck: 10 }
     icon: { material: white_tulip }
   disco:
-    name: "<white>Disco"
+    name: "Disco"
     model: rduck_disco
     cost: { duck: 10 }
     icon: { material: jukebox }
   3dglasses:
-    name: "<white>3D glasses"
+    name: "3D Glasses"
     model: rduck_3dglasses
     cost: { duck: 10 }
     icon: { material: tinted_glass }
   nerdglasses:
-    name: "<white>Glasses"
+    name: "Glasses"
     model: rduck_nerdglasses
     cost: { duck: 10 }
     icon: { material: book }
   daisy:
-    name: "<white>Daisy"
+    name: "Daisy"
     model: rduck_daisy
     cost: { duck: 10 }
     icon: { material: oxeye_daisy }
   sunflower:
-    name: "<white>Sunflower"
+    name: "Sunflower"
     model: rduck_sunflower
     cost: { duck: 10 }
     icon: { material: sunflower }
   grandma:
-    name: "<white>Grandma"
+    name: "Grandma"
     model: rduck_grandma
     cost: { duck: 10 }
     icon: { material: pink_wool }
   grandpa:
-    name: "<white>Grandpa"
+    name: "Grandpa"
     model: rduck_grandpa
     cost: { duck: 10 }
     icon: { material: light_gray_wool }

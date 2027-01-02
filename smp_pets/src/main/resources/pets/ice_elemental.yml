@@ -1,27 +1,29 @@
-name: "<aqua>Ice Elemental"
-lore:
-  - "<gray>Keeps its cool."
+# Every option is explained in EXAMPLE.txt. Apply changes with /pet reload.
+
+name: "Ice Elemental"
 icon:
   material: prismarine_crystals
 model: Troyis_iceElementalPet
+mount: walk
+sounds:
+  ambient: entity.snow_golem.ambient
+  hurt: entity.snow_golem.hurt
 unlock:
   ice: 30
 levels:
-  2: { ice: 10 }
-  3: { ice: 15 }
-  4: { ice: 20 }
-  5: { ice: 30 }
+  max: 19
+  cost: { ice: "3 + level" }
 
 abilities:
   frostbite:
-    description: "Slows down whoever hits you for {2 + level * 0.5}s"
+    description: "{20 + level}% chance to slow attackers for {(40 + level * 3) / 20}s"
     trigger: [defend-player, defend-mob]
-    chance: 20 + level * 2
+    chance: 20 + level
     cooldown: 6
     effects:
       - type: potion
         effect: slowness
-        ticks: 40 + level * 10
+        ticks: 40 + level * 3
         amplifier: 1
         target: other
       - type: particle

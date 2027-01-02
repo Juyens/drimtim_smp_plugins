@@ -1,0 +1,32 @@
+# Every option is explained in EXAMPLE.txt. Apply changes with /pet reload.
+
+name: "Mammoth"
+icon:
+  material: bone_meal
+model: smp_mammoth
+scale: 0.8
+speed: 0.9
+mount: walk
+sounds:
+  ambient: entity.ravager.ambient
+  hurt: entity.ravager.hurt
+  volume: 0.3
+unlock:
+  mammoth: 30
+levels:
+  max: 19
+  cost: { mammoth: "3 + level" }
+
+abilities:
+  stomp:
+    description: "{10 + level}% chance to push away everything around you"
+    trigger: [defend-player, defend-mob]
+    chance: 10 + level
+    cooldown: 8
+    effects:
+      - type: push
+        strength: 1
+        target: nearby-mobs
+        radius: 4
+      - type: sound
+        sound: entity.ravager.step

@@ -1,6 +1,7 @@
 package dev.drimtim.smppets.pet;
 
 import dev.drimtim.smppets.ability.Ability;
+import dev.drimtim.smppets.ability.Effects;
 import dev.drimtim.smppets.config.ConfigException;
 import dev.drimtim.smppets.config.Yaml;
 import dev.drimtim.smppets.fragment.Cost;
@@ -34,12 +35,13 @@ public record PetType(
         Cost unlock,
         List<Cost> levels,
         Map<String, PetSkin> skins,
-        List<Ability> abilities) {
+        List<Ability> abilities,
+        PetSounds sounds) {
 
     private static final Set<String> OPTIONS = Set.of("name", "lore", "icon", "model", "texture", "scale",
-            "name-height", "speed", "mount", "unlock", "levels", "skins", "abilities");
+            "name-height", "speed", "mount", "unlock", "levels", "skins", "abilities", "sounds");
 
-    public static PetType read(String id, ConfigurationSection section, Set<String> fragments)
+    public static PetType read(String id, ConfigurationSection section, Set<String> fragments, Effects effects)
             throws ConfigException {
         for (String key : section.getKeys(false)) {
             if (!OPTIONS.contains(key)) {
@@ -64,11 +66,19 @@ public record PetType(
                 Cost.from(Yaml.optionalSection(section, "unlock"), fragments),
                 levels(Yaml.optionalSection(section, "levels"), fragments),
                 skins(Yaml.optionalSection(section, "skins"), fragments, icon),
-                Ability.readAll(Yaml.optionalSection(section, "abilities")));
+                Ability.readAll(Yaml.optionalSection(section, "abilities"), effects),
+                PetSounds.from(Yaml.optionalSection(section, "sounds")));
     }
 
     private static List<Cost> levels(ConfigurationSection section, Set<String> fragments) throws ConfigException {
         List<Cost> levels = new ArrayList<>();
+        if (section.contains("max")) {
+            int max = Yaml.integer(section, "max", 1, 2, 100);
+            for (int level = 2; level <= max; level++) {
+                levels.add(Cost.forLevel(Yaml.section(section, "cost"), fragments, level));
+            }
+            return List.copyOf(levels);
+        }
         int count = section.getKeys(false).size();
         for (int level = 2; level <= count + 1; level++) {
             String key = Integer.toString(level);

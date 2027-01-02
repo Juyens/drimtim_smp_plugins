@@ -1,5 +1,6 @@
 package dev.drimtim.smppets.pet;
 
+import java.util.UUID;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
@@ -8,10 +9,12 @@ import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Pig;
+import org.bukkit.entity.Player;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Creates the real entities behind a pet: a mob that walks, which the model covers, and the
@@ -22,6 +25,9 @@ public final class PetBodies {
     private static final double BASE_SPEED = 0.25;
     private static final double PATH_RANGE = 48;
 
+    /** In pixels. The default of 200 breaks long names in two lines. */
+    private static final int NAME_WIDTH = 2000;
+
     private final NamespacedKey key;
 
     public PetBodies(Plugin plugin) {
@@ -29,12 +35,18 @@ public final class PetBodies {
     }
 
     public boolean isPet(Entity entity) {
-        return entity.getPersistentDataContainer().has(key, PersistentDataType.BOOLEAN);
+        return entity.getPersistentDataContainer().has(key);
     }
 
-    Pig spawnBody(Location location, double speed) {
+    /** Whose pet this is, or null if it isn't one. */
+    public @Nullable UUID ownerOf(Entity entity) {
+        String owner = entity.getPersistentDataContainer().get(key, PersistentDataType.STRING);
+        return owner == null ? null : UUID.fromString(owner);
+    }
+
+    Pig spawnBody(Player owner, Location location, double speed) {
         return location.getWorld().spawn(location, Pig.class, CreatureSpawnEvent.SpawnReason.CUSTOM, false, body -> {
-            mark(body);
+            mark(body, owner);
             body.setInvisible(true);
             body.setSilent(true);
             body.setInvulnerable(true);
@@ -51,18 +63,19 @@ public final class PetBodies {
         });
     }
 
-    TextDisplay spawnLabel(Location location) {
+    TextDisplay spawnLabel(Player owner, Location location) {
         return location.getWorld().spawn(location, TextDisplay.class, label -> {
-            mark(label);
+            mark(label, owner);
             label.setBillboard(Display.Billboard.CENTER);
             label.setBackgroundColor(Color.fromARGB(0));
             label.setShadowed(true);
+            label.setLineWidth(NAME_WIDTH);
         });
     }
 
-    private void mark(Entity entity) {
+    private void mark(Entity entity, Player owner) {
         entity.setPersistent(false);
-        entity.getPersistentDataContainer().set(key, PersistentDataType.BOOLEAN, true);
+        entity.getPersistentDataContainer().set(key, PersistentDataType.STRING, owner.getUniqueId().toString());
     }
 
     private static void base(Pig body, Attribute attribute, double value) {

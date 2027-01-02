@@ -1,0 +1,32 @@
+# Every option is explained in EXAMPLE.txt. Apply changes with /pet reload.
+
+name: "Dragon"
+icon:
+  material: dragon_breath
+model: smp_dragon
+scale: 0.9
+speed: 1.1
+mount: walk
+sounds:
+  ambient: entity.ender_dragon.growl
+  hurt: entity.ender_dragon.hurt
+  volume: 0.15
+unlock:
+  dragon: 30
+levels:
+  max: 19
+  cost: { dragon: "3 + level" }
+
+abilities:
+  wings:
+    description: "25% chance to get jump boost for {(37 + level * 3) / 20}s when hit"
+    trigger: [defend-player, defend-mob]
+    chance: 25
+    cooldown: 4
+    effects:
+      - type: potion
+        effect: jump_boost
+        ticks: 37 + level * 3
+        amplifier: 2
+      - type: particle
+        particle: flame

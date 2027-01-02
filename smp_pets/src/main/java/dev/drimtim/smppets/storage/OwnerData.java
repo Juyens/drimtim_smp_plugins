@@ -11,8 +11,4 @@ public record OwnerData(
     public int fragments(String type) {
         return fragments.getOrDefault(type, 0);
     }
-
-    public @Nullable OwnedPet activePet() {
-        return active == null ? null : pets.get(active);
-    }
 }

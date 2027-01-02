@@ -1,0 +1,27 @@
+# Every option is explained in EXAMPLE.txt. Apply changes with /pet reload.
+
+name: "Hippo"
+icon:
+  material: lily_pad
+model: smp_hippo
+scale: 0.8
+speed: 0.9
+mount: walk
+sounds:
+  ambient: entity.hoglin.ambient
+  hurt: entity.hoglin.hurt
+  volume: 0.4
+unlock:
+  hippo: 30
+levels:
+  max: 19
+  cost: { hippo: "3 + level" }
+
+abilities:
+  thick_skin:
+    description: "+{level * 0.25} armor"
+    trigger: passive
+    effects:
+      - type: attribute
+        attribute: armor
+        amount: level * 0.25

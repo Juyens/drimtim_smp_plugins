@@ -1,0 +1,50 @@
+# The levels of the pet that is out. The next one is unlocked by clicking it.
+# Apply changes with /pet reload. Texts are MiniMessage.
+#
+# items: the fixed buttons. Each one is a slot ('40') or several ('9-26'), and takes
+# material, item-model, texture, glint, name, lore and action. Actions: close, previous-page,
+# next-page, main-menu, pet-menu, unlock-menu, skins-menu, levels-menu, remove, ride, rename
+# and sit.
+
+title: "<yellow>Upgrade Pet"
+size: 45
+# The path the levels follow. Pets with more levels than slots get several pages.
+slots: [0, 9, 18, 19, 20, 11, 2, 3, 4, 13, 22, 23, 24, 15, 6, 7, 8, 17, 26]
+
+# Levels the pet already has. It can use <pet>, <type>, <owner>, <level>, <max>, <abilities> and <description>.
+unlocked:
+  material: lime_stained_glass_pane
+  glint: true
+  name: "<gray>Upgrade <yellow><pet></yellow> to <gold>level <level>"
+  lore:
+    - ""
+    - "<white>Upgrade Bonus:"
+    - "  <green>⭐ <white><abilities>"
+
+# Levels to go. They can also use <fragments> and <progress>.
+locked:
+  material: red_stained_glass_pane
+  name: "<gray>Upgrade <yellow><pet></yellow> to <gold>level <level>"
+  lore:
+    - ""
+    - "<white>Upgrade Bonus:"
+    - "  <green>⭐ <white><abilities>"
+    - ""
+    - "<white>To Unlock:"
+    - "  <gray>Your Progress <aqua><progress>% / 100%"
+    - "  <gray>Fragments <aqua><fragments>"
+
+items:
+  '0-44':
+    material: gray_stained_glass_pane
+  '27-35':
+    material: black_stained_glass_pane
+  '40':
+    material: book
+    action: pet-menu
+    name: "<white>Information about this pet:"
+    lore:
+      - "  <gray>Pet Name: <yellow><pet>"
+      - "  <gray>Pet Upgrades: <yellow>lvl <level>"
+      - ""
+      - "<gray>Click here to go back."

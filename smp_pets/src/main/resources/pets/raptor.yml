@@ -1,0 +1,26 @@
+# Every option is explained in EXAMPLE.txt. Apply changes with /pet reload.
+
+name: "Raptor"
+icon:
+  material: rabbit_foot
+model: smp_raptor
+scale: 0.8
+speed: 1.3
+mount: walk
+sounds:
+  ambient: entity.ravager.ambient
+  hurt: entity.ravager.hurt
+  volume: 0.3
+unlock:
+  raptor: 30
+levels:
+  max: 19
+  cost: { raptor: "3 + level" }
+
+abilities:
+  hunter:
+    description: "Each hit in a row deals {1 + level * 0.2}% more, up to 10 hits"
+    trigger: [attack-player, attack-mob]
+    effects:
+      - type: change-damage
+        multiply: 1 + min(combo, 10) * (1 + level * 0.2) / 100

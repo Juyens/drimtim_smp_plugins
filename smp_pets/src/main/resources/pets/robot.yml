@@ -1,0 +1,26 @@
+# Every option is explained in EXAMPLE.txt. Apply changes with /pet reload.
+
+name: "Robot"
+icon:
+  material: redstone
+model: smp_robot
+scale: 0.6
+speed: 1
+mount: walk
+sounds:
+  hurt: entity.iron_golem.hurt
+  volume: 0.4
+unlock:
+  robot: 30
+levels:
+  max: 19
+  cost: { robot: "3 + level" }
+
+abilities:
+  mechanic:
+    description: "Repairs what you hold by {1 + level * 0.5} every 10s"
+    trigger: repeating
+    cooldown: 10
+    effects:
+      - type: repair
+        amount: 1 + level * 0.5

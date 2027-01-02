@@ -5,19 +5,21 @@ import static dev.drimtim.smppets.config.Messages.text;
 
 import dev.drimtim.smppets.config.Configuration;
 import dev.drimtim.smppets.config.MessageKey;
+import dev.drimtim.smppets.config.Messages;
 import dev.drimtim.smppets.fragment.Cost;
 import dev.drimtim.smppets.fragment.FragmentService;
-import dev.drimtim.smppets.item.ItemSpec;
-import dev.drimtim.smppets.pet.ActivePets;
 import dev.drimtim.smppets.pet.OwnerCache;
+import dev.drimtim.smppets.pet.PetAccess;
 import dev.drimtim.smppets.pet.PetService;
 import dev.drimtim.smppets.pet.PetType;
+import dev.drimtim.smppets.storage.OwnedPet;
 import dev.drimtim.smppets.storage.OwnerData;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -25,7 +27,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import org.jspecify.annotations.Nullable;
 
@@ -36,7 +37,7 @@ public final class Menus implements Listener {
     private final Configuration configuration;
     private final OwnerCache owners;
     private final PetService service;
-    private final ActivePets pets;
+    private final PetAccess access;
     private final FragmentService fragments;
 
     public Menus(
@@ -44,13 +45,13 @@ public final class Menus implements Listener {
             Configuration configuration,
             OwnerCache owners,
             PetService service,
-            ActivePets pets,
+            PetAccess access,
             FragmentService fragments) {
         this.plugin = plugin;
         this.configuration = configuration;
         this.owners = owners;
         this.service = service;
-        this.pets = pets;
+        this.access = access;
         this.fragments = fragments;
     }
 
@@ -64,36 +65,84 @@ public final class Menus implements Listener {
         });
     }
 
-    public void openCollection(Player player) {
-        openCollection(player, 0);
+    public void openMain(Player player) {
+        if (service.dataOf(player) != null) {
+            new MainMenu(this, player).open();
+        }
     }
 
-    void openCollection(Player player, int page) {
+    public void openUnlock(Player player) {
         if (service.dataOf(player) != null) {
-            new CollectionMenu(this, player, page).open();
+            new UnlockMenu(this, player).open();
         }
     }
 
     /** Opens the options of the pet that is out. */
-    public void openActive(Player player) {
+    public void openPet(Player player) {
+        withActive(player, type -> new PetMenu(this, player, type).open());
+    }
+
+    private void openSkins(Player player) {
+        withActive(player, type -> {
+            if (type.skins().isEmpty()) {
+                configuration.messages().send(player, MessageKey.PET_NO_SKINS);
+            } else {
+                new SkinsMenu(this, player, type).open();
+            }
+        });
+    }
+
+    private void openLevels(Player player) {
+        withActive(player, type -> {
+            if (type.maxLevel() == 1) {
+                configuration.messages().send(player, MessageKey.PET_MAX_LEVEL);
+            } else {
+                new LevelsMenu(this, player, type).open();
+            }
+        });
+    }
+
+    private void withActive(Player player, Consumer<PetType> then) {
         OwnerData data = service.dataOf(player);
         if (data == null) {
             return;
         }
-        PetType type = data.active() == null ? null : configuration.catalog().pets().get(data.active());
+        PetType type = access.active(player, data) == null
+                ? null
+                : configuration.catalog().pets().get(data.active());
         if (type == null) {
             configuration.messages().send(player, MessageKey.ERROR_NO_ACTIVE_PET);
         } else {
-            openPet(player, type);
+            then.accept(type);
         }
     }
 
-    void openPet(Player player, PetType type) {
-        new PetMenu(this, player, type).open();
-    }
-
-    void openSkins(Player player, PetType type, int page) {
-        new SkinsMenu(this, player, type, page).open();
+    /** What the fixed buttons do, except for turning pages. */
+    void run(Player player, Action action) {
+        switch (action) {
+            case MAIN_MENU -> openMain(player);
+            case PET_MENU -> openPet(player);
+            case UNLOCK_MENU -> openUnlock(player);
+            case SKINS_MENU -> openSkins(player);
+            case LEVELS_MENU -> openLevels(player);
+            case CLOSE, PREVIOUS_PAGE, NEXT_PAGE -> player.closeInventory();
+            case REMOVE -> {
+                player.closeInventory();
+                service.dismiss(player);
+            }
+            case RIDE -> {
+                player.closeInventory();
+                service.ride(player);
+            }
+            case RENAME -> {
+                player.closeInventory();
+                service.promptRename(player);
+            }
+            case SIT -> {
+                player.closeInventory();
+                service.toggleSitting(player);
+            }
+        }
     }
 
     /** After a reload the open menus may show pets that no longer exist. */
@@ -127,7 +176,11 @@ public final class Menus implements Listener {
                 && event.getClick() != ClickType.DOUBLE_CLICK) {
             // Opening or closing inventories inside this event is not allowed.
             plugin.getServer().getScheduler().runTask(plugin, () -> {
-                if (menuOf(menu.viewer()) == menu) {
+                if (menuOf(menu.viewer()) == menu && menu.hasButton(event.getSlot())) {
+                    Sound sound = configuration.settings().menuSound();
+                    if (sound != null) {
+                        menu.viewer().playSound(sound);
+                    }
                     menu.click(event.getSlot(), event.getClick());
                 }
             });
@@ -145,12 +198,13 @@ public final class Menus implements Listener {
         return configuration;
     }
 
-    PetService service() {
-        return service;
+    /** The pet as the player has it, or null if they can't use it. */
+    @Nullable OwnedPet pet(Player player, OwnerData data, PetType type) {
+        return access.find(player, data, type.id());
     }
 
-    ActivePets pets() {
-        return pets;
+    PetService service() {
+        return service;
     }
 
     /** Never null for whoever has a menu open, since leaving closes it. */
@@ -166,28 +220,30 @@ public final class Menus implements Listener {
         return configuration.messages().get(key, placeholders);
     }
 
-    ItemStack item(Material material, MessageKey name, Component... lore) {
-        return ItemSpec.of(material).create(get(name), List.of(lore));
-    }
-
     /** One line per type of fragment, with how many the player has of those needed. */
-    void addProgress(List<Component> lore, OwnerData data, Cost cost) {
+    List<Component> progress(OwnerData data, Cost cost) {
+        List<Component> lines = new ArrayList<>();
         cost.amounts().forEach((type, needed) -> {
             int owned = data.fragments(type);
-            lore.add(get(owned >= needed ? MessageKey.MENU_PROGRESS_DONE : MessageKey.MENU_PROGRESS,
+            lines.add(get(owned >= needed ? MessageKey.MENU_PROGRESS_DONE : MessageKey.MENU_PROGRESS,
                     component("fragment", fragments.nameOf(type)),
                     text("owned", Math.min(owned, needed)),
                     text("needed", needed)));
         });
+        return lines;
     }
 
-    /** Arrows at both ends of the last row, only where there is somewhere to go. */
-    void addPages(Menu menu, int lastRow, int page, int pages, Consumer<Integer> open) {
-        if (page > 0) {
-            menu.button(lastRow, item(Material.ARROW, MessageKey.MENU_PREVIOUS), click -> open.accept(page - 1));
+    /** One line per ability, as it is at a level. The ones that need a higher level say which. */
+    List<Component> abilities(PetType type, int level) {
+        if (type.abilities().isEmpty()) {
+            return List.of(get(MessageKey.MENU_NO_ABILITIES));
         }
-        if (page < pages - 1) {
-            menu.button(lastRow + 8, item(Material.ARROW, MessageKey.MENU_NEXT), click -> open.accept(page + 1));
-        }
+        return type.abilities().stream()
+                .map(ability -> get(
+                        level >= ability.minLevel() ? MessageKey.MENU_ABILITY : MessageKey.MENU_ABILITY_LOCKED,
+                        component("ability", Messages.format(
+                                ability.description().at(Math.max(level, ability.minLevel())))),
+                        text("level", ability.minLevel())))
+                .toList();
     }
 }

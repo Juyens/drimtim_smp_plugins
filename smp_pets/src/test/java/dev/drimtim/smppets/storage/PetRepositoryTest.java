@@ -165,6 +165,31 @@ class PetRepositoryTest {
     }
 
     @Test
+    void borrowedPetsCanBeUnlockedAndKeepTheirLevel() {
+        repository.borrow(STEVE, "duck");
+        repository.setLevel(STEVE, "duck", 4);
+        assertTrue(repository.borrow(STEVE, "duck").pets().get("duck").borrowed());
+        Outcome outcome = repository.unlock(STEVE, "duck", Cost.FREE);
+        assertEquals(Outcome.Status.SUCCESS, outcome.status());
+        assertFalse(outcome.data().pets().get("duck").borrowed());
+        assertEquals(4, outcome.data().pets().get("duck").level());
+        assertFalse(repository.borrow(STEVE, "duck").pets().get("duck").borrowed());
+    }
+
+    @Test
+    void oldDatabasesAreUpdated() throws SQLException {
+        repository.grant(STEVE, "duck");
+        repository.close();
+        try (Connection connection = DriverManager.getConnection("jdbc:sqlite:" + folder.resolve("pets.db"));
+                Statement statement = connection.createStatement()) {
+            statement.execute("ALTER TABLE pets DROP COLUMN borrowed");
+            statement.execute("PRAGMA user_version = 1");
+        }
+        repository = PetRepository.open(folder.resolve("pets.db"), Clock.systemUTC());
+        assertFalse(repository.join(STEVE, "Steve").pets().get("duck").borrowed());
+    }
+
+    @Test
     void recordsEveryMovement() throws SQLException {
         repository.addFragments(STEVE, "fire", 40, "redeem");
         repository.addFragments(STEVE, "fire", 0, "nothing");

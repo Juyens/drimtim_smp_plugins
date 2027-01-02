@@ -1,0 +1,55 @@
+# The pets a player has. Opened with /pet.
+# Apply changes with /pet reload. Texts are MiniMessage.
+#
+# items: the fixed buttons. Each one is a slot ('40') or several ('9-26'), and takes
+# material, item-model, texture, glint, name, lore and action. Actions: close, previous-page,
+# next-page, main-menu, pet-menu, unlock-menu, skins-menu, levels-menu, remove, ride, rename
+# and sit.
+
+title: "<black><bold>Pets Menu"
+size: 45
+slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25]
+
+# Each pet. It can use <pet>, <type>, <owner>, <level>, <max>, <abilities> and <description>.
+pet:
+  name: "<green><bold><type></bold> Pet"
+  lore:
+    - "<green> ⭐ Ability: <white><abilities>"
+    - ""
+    - " <gray>► Click to <yellow>Spawn</yellow> this Pet!"
+
+items:
+  '9-26':
+    material: gray_stained_glass_pane
+  '36-44':
+    material: gray_stained_glass_pane
+  '37':
+    material: arrow
+    action: previous-page
+    name: "<green>Previous Page"
+    lore:
+      - "<gray>Go to previous page."
+  '39':
+    material: barrier
+    action: remove
+    name: "<yellow>Remove current pet."
+    lore:
+      - "<gray>Click here to remove current pet."
+  '40':
+    material: oak_door
+    action: close
+    name: "<red>Close Menu"
+    lore:
+      - "<gray>Click here to close the pets menu."
+  '41':
+    material: chest
+    action: unlock-menu
+    name: "<yellow>Unlock Pets"
+    lore:
+      - "<gray>Click here to unlock pets with fragments."
+  '43':
+    material: arrow
+    action: next-page
+    name: "<green>Next Page"
+    lore:
+      - "<gray>Go to next page."

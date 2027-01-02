@@ -1,33 +1,35 @@
-name: "<white>Air Elemental"
-lore:
-  - "<gray>Always has its head in the clouds."
+# Every option is explained in EXAMPLE.txt. Apply changes with /pet reload.
+
+name: "Air Elemental"
 icon:
   material: phantom_membrane
 model: Troyis_airElementalPet
+mount: walk
+sounds:
+  ambient: entity.breeze.idle_ground
+  hurt: entity.breeze.hurt
 unlock:
   air: 30
 levels:
-  2: { air: 10 }
-  3: { air: 15 }
-  4: { air: 20 }
-  5: { air: 30 }
+  max: 19
+  cost: { air: "3 + level" }
 
 abilities:
   tailwind:
-    description: "You walk {2 + level * 2}% faster"
+    description: "Walk {2 + level * 0.5}% faster"
     trigger: passive
     effects:
       - type: attribute
         attribute: movement_speed
         operation: add_scalar
-        amount: (2 + level * 2) / 100
+        amount: (2 + level * 0.5) / 100
 
   soft_landing:
-    description: "Takes {min(20 + level * 8, 80)}% less damage from falls"
+    description: "{20 + level * 3}% less damage from falls"
     trigger: fall-damage
     min-level: 2
     effects:
       - type: change-damage
-        multiply: 1 - min(20 + level * 8, 80) / 100
+        multiply: 1 - (20 + level * 3) / 100
       - type: particle
         particle: cloud
