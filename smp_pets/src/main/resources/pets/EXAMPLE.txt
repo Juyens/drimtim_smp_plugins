@@ -32,6 +32,13 @@ scale: 1
 # Blocks from the ground to its name. Without this it follows the height of the model.
 # name-height: 1.5
 
+# Color of its name over the pet, as a name or as "#RRGGBB". A name with colors keeps its own.
+# name-color: "#ffc24d"
+
+# An image of the frames folder, without the extension, if name-frames is on in config.yml.
+# Without this it is the one with the id of the pet, or default.
+# frame: fire_elemental
+
 # ------------------------------------------------------------------- Behaviour
 
 # Walking speed. 1 is normal.

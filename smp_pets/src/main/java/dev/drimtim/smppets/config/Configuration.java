@@ -2,6 +2,8 @@ package dev.drimtim.smppets.config;
 
 import dev.drimtim.smppets.ability.Effects;
 import dev.drimtim.smppets.fragment.FragmentType;
+import dev.drimtim.smppets.frame.Frame;
+import dev.drimtim.smppets.frame.FramePack;
 import dev.drimtim.smppets.menu.Layout;
 import dev.drimtim.smppets.menu.Layouts;
 import dev.drimtim.smppets.model.BundledModels;
@@ -21,6 +23,7 @@ import java.util.stream.Stream;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Loads every file of the plugin. Callers should use the getters every time instead of
@@ -34,6 +37,9 @@ public final class Configuration {
     private static final String MENUS_FOLDER = "menus";
     private static final String PETS_FOLDER = "pets";
     private static final String EXTENSION = ".yml";
+    private static final String FRAMES_FOLDER = "frames";
+    private static final String DEFAULT_FRAME = "default";
+    private static final String PACK_FILE = "pack.zip";
 
     /** Explains every option. It is not a .yml, so it is never loaded as a pet. */
     private static final String EXAMPLE_FILE = PETS_FOLDER + "/EXAMPLE.txt";
@@ -50,6 +56,7 @@ public final class Configuration {
     private Messages messages;
     private Layouts layouts;
     private Catalog catalog = Catalog.EMPTY;
+    private Map<String, Frame> frames = Map.of();
 
     /** Starts with the defaults from the jar. Call {@link #reload()} to read the files. */
     public Configuration(Plugin plugin, Effects effects) {
@@ -81,6 +88,12 @@ public final class Configuration {
         return catalog;
     }
 
+    /** The frame around the name of a pet, or null if it has none. */
+    public @Nullable Frame frameOf(PetType pet) {
+        Frame own = frames.get(pet.frame() == null ? pet.id() : pet.frame());
+        return own == null ? frames.get(DEFAULT_FRAME) : own;
+    }
+
     /**
      * Reads every file, creating them if needed. A broken pet is left out and the rest
      * still load. If any other file is broken nothing changes.
@@ -107,12 +120,26 @@ public final class Configuration {
         }
         Map<String, PetType> pets = new LinkedHashMap<>();
         boolean complete = loadPets(fragments.keySet(), pets);
+        frames = newSettings.frames() ? loadFrames() : Map.of();
         settings = newSettings;
         messages = newMessages;
         layouts = newLayouts;
         catalog = new Catalog(fragments, pets);
         plugin.getSLF4JLogger().info("Loaded {} pets and {} fragments", pets.size(), fragments.size());
         return complete;
+    }
+
+    private Map<String, Frame> loadFrames() {
+        Path folder = plugin.getDataPath().resolve(FRAMES_FOLDER);
+        try {
+            if (Files.notExists(folder)) {
+                plugin.saveResource(FRAMES_FOLDER + "/" + DEFAULT_FRAME + ".png", false);
+            }
+            return FramePack.build(folder, plugin.getDataPath().resolve(PACK_FILE), plugin.getSLF4JLogger());
+        } catch (IOException e) {
+            plugin.getSLF4JLogger().error("Could not make the frames, so names go without them", e);
+            return Map.of();
+        }
     }
 
     private boolean loadPets(Set<String> fragments, Map<String, PetType> pets) {

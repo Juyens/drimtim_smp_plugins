@@ -18,7 +18,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Creates the real entities behind a pet: a mob that walks, which the model covers, and the
- * text with its name. Neither is saved with the world, so none is left over after a crash.
+ * texts with its name and frame. None is saved with the world, so none is left over after a crash.
  */
 public final class PetBodies {
 
@@ -63,12 +63,17 @@ public final class PetBodies {
         });
     }
 
-    TextDisplay spawnLabel(Player owner, Location location) {
+    PetLabel spawnLabel(Player owner, Location location, boolean framed) {
+        return new PetLabel(
+                spawnText(owner, location, true), framed ? spawnText(owner, location, false) : null);
+    }
+
+    private TextDisplay spawnText(Player owner, Location location, boolean shadowed) {
         return location.getWorld().spawn(location, TextDisplay.class, label -> {
             mark(label, owner);
             label.setBillboard(Display.Billboard.CENTER);
             label.setBackgroundColor(Color.fromARGB(0));
-            label.setShadowed(true);
+            label.setShadowed(shadowed);
             label.setLineWidth(NAME_WIDTH);
         });
     }

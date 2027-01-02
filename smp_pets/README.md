@@ -73,6 +73,8 @@ and can be copied to start a new one.
 | `texture` | A texture variation of the model, as `group:name` |
 | `scale`, `speed` | 1 is normal |
 | `name-height` | Blocks from the ground to its name. Follows the model by default |
+| `name-color` | Color of its name over the pet, unless the name has its own |
+| `frame` | An image of the frames folder. By default the one with its id, or `default` |
 | `mount` | `none`, `walk` or `fly` |
 | `ambient-sound` | Heard now and then. Pets are silent without it |
 | `unlock` | Fragments to unlock it. Leave it out to make it free |
@@ -82,6 +84,29 @@ and can be copied to start a new one.
 
 BetterModel plays the animations `idle`, `walk` and `spawn` by itself. Clicking and riding
 need a `hitbox` or seat bone in the model.
+
+## Frames
+
+With `name-frames: true` in `config.yml`, the name over each pet has a frame that fits its length.
+
+1. The frames are the images in `plugins/SMPPets/frames`. Each pet uses the one with its id, or
+   `default.png`, the only one that comes with the plugin.
+2. The plugin makes `plugins/SMPPets/pack.zip` with them, and another plugin has to send it. For
+   ResourcePackManager, create `plugins/ResourcePackManager/compatible_plugins/smp_pets.yml`:
+
+   ```yaml
+   isEnabled: true
+   pluginName: SMPPets
+   localPath: SMPPets/pack.zip
+   zips: true
+   cluster: false
+   ```
+3. With SMPPack, add `SMPPets/pack.zip` and the folder `assets/smppets/` to `pack.sources`.
+
+An image is a left end of 16 pixels, a middle of 16, 32, 64 or 128, and a right end of 16. The
+middle is repeated and cut to fit, so its sides should match. It is 37 pixels tall: 3 for what sticks
+out above, 29 for the box and 5 for what hangs below. `/pet reload` applies the changes, and players
+see them after downloading the resource pack again.
 
 ## Menus
 
