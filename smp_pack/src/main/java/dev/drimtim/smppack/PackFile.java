@@ -11,7 +11,10 @@ import java.nio.file.attribute.FileTime;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
 import java.util.HexFormat;
+import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -22,26 +25,82 @@ import org.jspecify.annotations.Nullable;
  */
 final class PackFile {
 
+    private static final FileTime NEVER = FileTime.fromMillis(0);
+
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
     private final Path file;
     private final String url;
+    private final List<PackSource> sources;
     private @Nullable FileTime hashedAt;
+    private List<FileTime> comparedAt = List.of();
+    private boolean current;
     private String hash = "";
     private String servedHash = "";
 
     /**
      * @param file the built pack
      * @param url where it is served, with {@code %host%}, {@code %port%} and {@code %hash%}
+     * @param sources the packs it is built from that have to be in it
      */
-    PackFile(Path file, String url) {
+    PackFile(Path file, String url, List<PackSource> sources) {
         this.file = file;
         this.url = url;
+        this.sources = List.copyOf(sources);
     }
 
     String url(String host, int port, String hash) {
         // IPv6 addresses only work in an URL between brackets.
         String safeHost = host.contains(":") && !host.startsWith("[") ? "[" + host + "]" : host;
         return url.replace("%host%", safeHost).replace("%port%", String.valueOf(port)).replace("%hash%", hash);
+    }
+
+    /**
+     * Whether the pack was built after the last change in its sources. Until then players would
+     * get the previous one, and see wrong images wherever a plugin already uses the new ones.
+     */
+    synchronized boolean isCurrent() {
+        try {
+            // Opening the packs only after a change keeps them free for whoever writes them.
+            List<FileTime> modified = new ArrayList<>();
+            for (PackSource source : sources) {
+                modified.add(Files.exists(source.file()) ? Files.getLastModifiedTime(source.file()) : NEVER);
+            }
+            modified.add(Files.exists(file) ? Files.getLastModifiedTime(file) : NEVER);
+            if (!modified.equals(comparedAt)) {
+                current = false;
+                comparedAt = modified;
+                current = hasItsSources();
+            }
+            return current;
+        } catch (IOException _) {
+            // Missing, or still being written, which changes its time again when it is done.
+            return false;
+        }
+    }
+
+    /** When the newest of its sources changed. */
+    Instant changedAt() throws IOException {
+        Instant newest = Instant.EPOCH;
+        for (PackSource source : sources) {
+            if (Files.exists(source.file())) {
+                Instant changed = Files.getLastModifiedTime(source.file()).toInstant();
+                newest = changed.isAfter(newest) ? changed : newest;
+            }
+        }
+        return newest;
+    }
+
+    Instant builtAt() throws IOException {
+        return Files.getLastModifiedTime(file).toInstant();
+    }
+
+    private boolean hasItsSources() throws IOException {
+        for (PackSource source : sources) {
+            if (!source.isIn(file)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
