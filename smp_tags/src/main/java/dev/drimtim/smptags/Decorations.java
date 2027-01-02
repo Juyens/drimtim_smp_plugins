@@ -74,12 +74,21 @@ final class Decorations {
         return onBackground(label, image, NamedTextColor.WHITE);
     }
 
+    /** @param width how wide the label is, when it has letters that CustomNameplates doesn't know */
+    static Component onBackground(Component label, float width, String image) {
+        return onBackground(label, width, image, NamedTextColor.WHITE);
+    }
+
     static Component onBackground(Component label, String image, TextColor color) {
+        return onBackground(label, width(label), image, color);
+    }
+
+    private static Component onBackground(Component label, float width, String image, TextColor color) {
         ConfiguredCharacter background = character(image);
         if (background == null) {
             return label;
         }
-        int start = (int) width(label) / 2 - ((int) background.advance() - 1) / 2;
+        int start = (int) width / 2 - ((int) background.advance() - 1) / 2;
         return Component.textOfChildren(
                 glyphs(OffsetFont.createOffsets(start)
                         + background.character()
@@ -119,7 +128,7 @@ final class Decorations {
                 BAR_WIDTH);
     }
 
-    private static float width(Component text) {
+    static float width(Component text) {
         return CustomNameplates.getInstance().getAdvanceManager()
                 .getLineAdvance(MiniMessage.miniMessage().serialize(text));
     }

@@ -6,10 +6,18 @@ import java.util.Map;
 import org.bukkit.configuration.ConfigurationSection;
 
 /** An immutable snapshot of config.yml. Reloading replaces the whole snapshot. */
-record Settings(int rows, boolean invisibleGaps, double defaultPrice, Map<String, Double> prices) {
+record Settings(
+        int rows,
+        boolean transparentSides,
+        boolean invisibleGaps,
+        boolean animatedMenu,
+        double defaultPrice,
+        Map<String, Double> prices) {
 
     /** Fixed, since the rows of options and links have three buttons. */
     static final int COLUMNS = 3;
+    /** The images behind the labels are made for this width. */
+    private static final int BUTTON_WIDTH = 150;
 
     static Settings from(ConfigurationSection config) throws ConfigException {
         Map<String, Double> prices = new HashMap<>();
@@ -19,9 +27,13 @@ record Settings(int rows, boolean invisibleGaps, double defaultPrice, Map<String
                 prices.put(tag.toLowerCase(Locale.ROOT), price(config, "prices." + tag));
             }
         }
+        boolean invisibleGaps = config.getBoolean("menu.invisible-gaps");
         return new Settings(
                 integer(config, "menu.rows", 4, 1, 20),
-                config.getBoolean("menu.invisible-gaps"),
+                // Gaps are only invisible with those buttons, so one setting implies the other.
+                invisibleGaps || config.getBoolean("menu.transparent-button-sides"),
+                invisibleGaps,
+                config.getBoolean("menu.animated", true),
                 config.contains("default-price") ? price(config, "default-price") : 5000,
                 Map.copyOf(prices));
     }
@@ -32,6 +44,11 @@ record Settings(int rows, boolean invisibleGaps, double defaultPrice, Map<String
 
     int pageSize() {
         return COLUMNS * rows;
+    }
+
+    /** With transparent sides, what is seen of the button keeps the width of the images. */
+    int buttonWidth() {
+        return transparentSides ? BUTTON_WIDTH + 2 : BUTTON_WIDTH;
     }
 
     private static double price(ConfigurationSection config, String path) throws ConfigException {

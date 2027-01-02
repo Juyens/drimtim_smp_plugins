@@ -15,6 +15,10 @@ dependencyResolutionManagement {
             name = "momirealms"
             content { includeGroup("net.momirealms") }
         }
+        maven("https://repo.extendedclip.com/releases/") {
+            name = "placeholderapi"
+            content { includeGroup("me.clip") }
+        }
         maven("https://jitpack.io/") {
             name = "jitpack"
             content { includeGroup("com.github.MilkBowl") }

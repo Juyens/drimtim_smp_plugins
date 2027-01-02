@@ -32,8 +32,6 @@ import org.slf4j.Logger;
 final class TagsMenu {
 
     private static final String BUBBLES = "bubbles.send";
-    /** The images behind the labels are made for this width. */
-    private static final int BUTTON_WIDTH = 150;
     private static final int PURCHASE_WIDTH = 250;
 
     /** Every time the menu opens its buttons are new, so old ones don't have to last. */
@@ -164,16 +162,25 @@ final class TagsMenu {
         return new Tag(id, Nameplates.nameOf(nameplate), price, state);
     }
 
+    private @Nullable Animation animation(Tag tag) {
+        return configuration.settings().animatedMenu() ? configuration.animations().get(tag.id()) : null;
+    }
+
     private ActionButton tagButton(Player player, Tag tag, double balance, int page) {
         Messages messages = configuration.messages();
         Nameplate nameplate = nameplates.find(tag.id());
-        Component preview = nameplate == null ? Component.text(tag.name()) : nameplates.preview(player, nameplate);
-        Component label = messages.get(MessageKey.MENU_TAG, component("tag", preview));
+        Component name = Component.text(tag.name());
+        Nameplates.Preview preview = nameplate == null
+                ? new Nameplates.Preview(name, Decorations.width(name))
+                : nameplates.preview(player, nameplate, animation(tag));
+        Component label = messages.get(MessageKey.MENU_TAG, component("tag", preview.text()));
+        float width = preview.width()
+                + Decorations.width(messages.get(MessageKey.MENU_TAG, component("tag", Component.empty())));
         return button(
                 switch (tag.state()) {
-                    case EQUIPPED -> Decorations.onBackground(label, Decorations.EQUIPPED);
+                    case EQUIPPED -> Decorations.onBackground(label, width, Decorations.EQUIPPED);
                     case OWNED -> label;
-                    case BUYABLE, TOO_EXPENSIVE -> Decorations.onBackground(label, Decorations.LOCKED);
+                    case BUYABLE, TOO_EXPENSIVE -> Decorations.onBackground(label, width, Decorations.LOCKED);
                 },
                 messages.get(tag.state().tooltip(), values(tag, balance)),
                 clicker -> click(clicker, tag.id(), page));
@@ -204,7 +211,7 @@ final class TagsMenu {
         Messages messages = configuration.messages();
         boolean buyable = tag.state() == TagState.BUYABLE;
         TagResolver values = TagResolver.resolver(
-                values(tag, shop.balance(player)), component("tag", nameplates.preview(player, nameplate)));
+                values(tag, shop.balance(player)), component("tag", nameplates.preview(player, nameplate, animation(tag)).text()));
         Consumer<Player> back = clicker -> open(clicker, page);
         DialogType type = buyable
                 ? DialogType.confirmation(
@@ -286,8 +293,7 @@ final class TagsMenu {
         DialogAction action = onClick == null
                 ? null
                 : DialogAction.customClick((response, audience) -> run(audience, onClick), ONE_CLICK);
-        int margins = configuration.settings().invisibleGaps() ? 2 : 0;
-        return ActionButton.create(label, tooltip, BUTTON_WIDTH + margins, action);
+        return ActionButton.create(label, tooltip, configuration.settings().buttonWidth(), action);
     }
 
     private void run(Audience clicker, Consumer<Player> onClick) {

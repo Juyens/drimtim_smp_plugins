@@ -4,9 +4,14 @@
 menu:
   # Rows of tags per page, with three in each.
   rows: 5
-  # Don't show the cells without a tag, instead of leaving them dark. It needs a resource pack
-  # where the buttons of the game have a transparent column on each side: see the README.
+  # Whether the buttons of the game have a transparent column on each side in the resource pack:
+  # see the README. If it doesn't match the pack, the sides of the buttons look wrong.
+  transparent-button-sides: false
+  # Don't show the cells without a tag, instead of leaving them dark. It needs those buttons, so
+  # it turns on the setting above.
   invisible-gaps: false
+  # Whether the tags with an animation move in the menu too. It uses the shader of pack.zip.
+  animated: true
 
 # Every tag in CustomNameplates/contents/nameplates shows up in the menu on its own.
 # A tag without a price here costs default-price.

@@ -13,6 +13,7 @@ dependencies {
     compileOnly(libs.custom.nameplates) { isTransitive = false }
     compileOnly(libs.luckperms.api)
     compileOnly(libs.vault.api) { isTransitive = false }
+    compileOnly(libs.placeholderapi) { isTransitive = false }
 
     testImplementation(libs.paper.api)
     testImplementation(platform(libs.junit.bom))

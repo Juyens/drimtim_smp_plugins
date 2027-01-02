@@ -7,6 +7,7 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
@@ -19,10 +20,14 @@ final class Configuration {
 
     private static final String SETTINGS_FILE = "config.yml";
     private static final String MESSAGES_FILE = "messages.yml";
+    private static final String ANIMATIONS_FOLDER = "animations";
+    private static final String PACK_FILE = "pack.zip";
 
     private final Plugin plugin;
     private Settings settings;
     private Messages messages;
+    /** Read from other threads, every time a tag moves. */
+    private volatile Map<String, Animation> animations = Map.of();
 
     /** Starts with the defaults from the jar. Call {@link #reload()} to read the files. */
     Configuration(Plugin plugin) {
@@ -44,8 +49,14 @@ final class Configuration {
         return messages;
     }
 
+    /** The tags that move, by their id. */
+    Map<String, Animation> animations() {
+        return animations;
+    }
+
     /**
-     * Reads both files, creating them if needed. If either is broken nothing changes.
+     * Reads both files, creating them if needed, and the animations. If either file is broken
+     * nothing changes.
      *
      * @return whether everything was fine
      */
@@ -56,10 +67,21 @@ final class Configuration {
             file = MESSAGES_FILE;
             messages = Messages.from(load(MESSAGES_FILE), bundled(MESSAGES_FILE));
             settings = newSettings;
+            loadAnimations();
             return true;
         } catch (IOException | InvalidConfigurationException | ConfigException e) {
             plugin.getSLF4JLogger().error("{}: {}. Nothing was changed", file, e.getMessage());
             return false;
+        }
+    }
+
+    private void loadAnimations() {
+        Path folder = plugin.getDataPath();
+        try {
+            animations = AnimationPack.build(
+                    folder.resolve(ANIMATIONS_FOLDER), folder.resolve(PACK_FILE), plugin.getSLF4JLogger());
+        } catch (IOException e) {
+            plugin.getSLF4JLogger().error("Could not read the animations, so the tags stay as they were", e);
         }
     }
 
