@@ -33,7 +33,7 @@ class BundledFilesTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"default-price: -1", "default-price: free", "prices: {egg: .inf}", "menu: {columns: 0}"})
+    @ValueSource(strings = {"default-price: -1", "default-price: free", "prices: {egg: .inf}", "menu: {rows: 0}"})
     void mistakesAreRejected(String text) throws InvalidConfigurationException {
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.loadFromString(text);
@@ -62,12 +62,12 @@ class BundledFilesTest {
     @Test
     void colorsCanBeNamesOrHex() throws Exception {
         YamlConfiguration yaml = new YamlConfiguration();
-        yaml.loadFromString("border: {balance: '#E6AA32', page: gray, link: nonsense}");
+        yaml.loadFromString("border: {balance: '#E6AA32', button: gray, bubbles-on: nonsense}");
         Messages messages = Messages.from(yaml, bundled("messages.yml"));
 
         assertEquals(TextColor.color(0xE6AA32), messages.color(MessageKey.BORDER_BALANCE));
-        assertEquals(NamedTextColor.GRAY, messages.color(MessageKey.BORDER_PAGE));
-        assertEquals(NamedTextColor.WHITE, messages.color(MessageKey.BORDER_LINK));
+        assertEquals(NamedTextColor.GRAY, messages.color(MessageKey.BORDER_BUTTON));
+        assertEquals(NamedTextColor.WHITE, messages.color(MessageKey.BORDER_BUBBLES_ON));
     }
 
     private static String plain(Component component) {

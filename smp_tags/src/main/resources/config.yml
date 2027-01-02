@@ -2,8 +2,11 @@
 
 # The menu has as many pages as needed.
 menu:
-  columns: 3
+  # Rows of tags per page, with three in each.
   rows: 5
+  # Don't show the cells without a tag, instead of leaving them dark. It needs a resource pack
+  # where the buttons of the game have a transparent column on each side: see the README.
+  invisible-gaps: false
 
 # Every tag in CustomNameplates/contents/nameplates shows up in the menu on its own.
 # A tag without a price here costs default-price.

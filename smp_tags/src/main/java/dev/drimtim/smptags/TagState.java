@@ -1,6 +1,6 @@
 package dev.drimtim.smptags;
 
-/** What a tag is to a player, in the order the menu shows them. */
+/** What a tag is to a player. */
 enum TagState {
     EQUIPPED(MessageKey.TOOLTIP_EQUIPPED),
     OWNED(MessageKey.TOOLTIP_OWNED),

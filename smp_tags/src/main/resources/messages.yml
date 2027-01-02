@@ -15,7 +15,9 @@ chat:
 menu:
   title: "Tags"
   balance: "<#a1a1a1>Balance: <#e6aa32>$<balance>"
-  # This one and the links below only show up when there is more than one page.
+  unequip: "<white>Unequip tag"
+  unequip-none: "<#8a8a8a>Unequip tag"
+  close: "<white>Close"
   page: "<#a1a1a1>Page <white><page>/<pages>"
   # <tag> is the tag with the player's name.
   tag: "<tag>"
@@ -26,14 +28,13 @@ menu:
   bubbles-on: "<white>Bubbles: <#32e632>On"
   bubbles-off: "<white>Bubbles: <#e63232>Off"
 
-# Colors of the boxes around those texts, as a name or as "#RRGGBB".
+# Colors of the borders around those texts, as a name or as "#RRGGBB".
 border:
   balance: "#e6aa32"
-  page: "#a1a1a1"
   bubbles-on: "#32e632"
   bubbles-off: "#e63232"
-  link: "white"
-  link-none: "#5a5a5a"
+  button: "#a1a1a1"
+  button-none: "#5a5a5a"
 
 # Shown when the mouse is over a tag or the bubbles. The tags take <name>, <price> and <missing>.
 tooltip:

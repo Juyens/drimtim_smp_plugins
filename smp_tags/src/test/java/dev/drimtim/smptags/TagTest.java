@@ -22,16 +22,15 @@ class TagTest {
     }
 
     @Test
-    void ownedGoFirstAndTheRestByPrice() {
+    void orderIsByPriceWhateverThePlayerHas() {
         Stream<Tag> tags = Stream.of(
-                tag("expensive", 900, TagState.TOO_EXPENSIVE),
+                tag("expensive", 900, TagState.EQUIPPED),
                 tag("cheap", 10, TagState.BUYABLE),
-                tag("owned", 500, TagState.OWNED),
-                tag("also_cheap", 10, TagState.BUYABLE),
-                tag("equipped", 700, TagState.EQUIPPED));
+                tag("medium", 500, TagState.TOO_EXPENSIVE),
+                tag("also_cheap", 10, TagState.OWNED));
 
         assertEquals(
-                List.of("equipped", "owned", "also_cheap", "cheap", "expensive"),
+                List.of("also_cheap", "cheap", "medium", "expensive"),
                 tags.sorted(Tag.MENU_ORDER).map(Tag::id).toList());
     }
 

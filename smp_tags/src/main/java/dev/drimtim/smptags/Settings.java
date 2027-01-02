@@ -6,7 +6,10 @@ import java.util.Map;
 import org.bukkit.configuration.ConfigurationSection;
 
 /** An immutable snapshot of config.yml. Reloading replaces the whole snapshot. */
-record Settings(int columns, int rows, double defaultPrice, Map<String, Double> prices) {
+record Settings(int rows, boolean invisibleGaps, double defaultPrice, Map<String, Double> prices) {
+
+    /** Fixed, since the rows of options and links have three buttons. */
+    static final int COLUMNS = 3;
 
     static Settings from(ConfigurationSection config) throws ConfigException {
         Map<String, Double> prices = new HashMap<>();
@@ -17,8 +20,8 @@ record Settings(int columns, int rows, double defaultPrice, Map<String, Double> 
             }
         }
         return new Settings(
-                integer(config, "menu.columns", 3, 1, 6),
                 integer(config, "menu.rows", 4, 1, 20),
+                config.getBoolean("menu.invisible-gaps"),
                 config.contains("default-price") ? price(config, "default-price") : 5000,
                 Map.copyOf(prices));
     }
@@ -28,7 +31,7 @@ record Settings(int columns, int rows, double defaultPrice, Map<String, Double> 
     }
 
     int pageSize() {
-        return columns * rows;
+        return COLUMNS * rows;
     }
 
     private static double price(ConfigurationSection config, String path) throws ConfigException {
