@@ -6,10 +6,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
 import java.util.Collection;
+import java.util.Map;
+import java.util.UUID;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.momirealms.customnameplates.api.CNPlayer;
 import net.momirealms.customnameplates.api.CustomNameplates;
+import net.momirealms.customnameplates.api.feature.OffsetFont;
 import net.momirealms.customnameplates.api.feature.nameplate.Nameplate;
 import net.momirealms.customnameplates.api.helper.AdventureHelper;
 import net.momirealms.customnameplates.api.placeholder.Placeholder;
@@ -26,6 +29,7 @@ final class Nameplates {
 
     private static final String NONE = "none";
     private static final String PERMISSION = "nameplates.equip.";
+    private static final String TAG_TEXT = "%np_tag-text%";
     private static final String PLACEHOLDERS_FILE = "configs/custom-placeholders.yml";
 
     private final Path dataFolder;
@@ -82,8 +86,15 @@ final class Nameplates {
         equip(player, NONE);
     }
 
-    /** Draws a tag around the player's name, the way it looks over their head. */
-    Component preview(Player player, Nameplate nameplate) {
+    /** @param width how wide the text is */
+    record Preview(Component text, float width) {}
+
+    /**
+     * Draws a tag around the player's name, the way it looks over their head.
+     *
+     * @param animation how it moves, or null for an image that doesn't
+     */
+    Preview preview(Player player, Nameplate nameplate, @Nullable Animation animation) {
         CustomNameplates plugin = CustomNameplates.getInstance();
         CNPlayer user = user(player);
         String name = user == null
@@ -96,11 +107,42 @@ final class Nameplates {
         float width = plugin.getAdvanceManager().getLineAdvance(name);
         // The image is drawn first and the name goes back over it. Buttons add a shadow that
         // the tag doesn't have over a head, and it makes dark names impossible to read.
-        return MiniMessage.miniMessage().deserialize("<shadow:#00000000><white>"
+        MenuAnimation.Place moving = animation == null || animation.menu() == null
+                ? null
+                : animation.menu().around(Math.round(width));
+        if (moving != null) {
+            return new Preview(MiniMessage.miniMessage().deserialize("<shadow:#00000000>" + moving.image()
+                    + AdventureHelper.surroundWithNameplatesFont(OffsetFont.createOffsets(-moving.back()))
+                    + "<white>" + name + "</white>"
+                    + AdventureHelper.surroundWithNameplatesFont(OffsetFont.createOffsets(moving.forward()))
+                    + "</shadow>"), moving.width());
+        }
+        Component still = MiniMessage.miniMessage().deserialize("<shadow:#00000000><white>"
                 + AdventureHelper.surroundWithNameplatesFont(nameplate.createImagePrefix(width, 0, 0))
                 + "</white><white>" + name + "</white>"
                 + AdventureHelper.surroundWithNameplatesFont(nameplate.createImageSuffix(width, 0, 0))
                 + "</shadow>");
+        return new Preview(still, Decorations.width(still));
+    }
+
+    /** What goes behind the name of a player in this moment, or nothing if they wear no tag. */
+    String worn(UUID player, Map<String, Animation> animations, int tick) {
+        CustomNameplates plugin = CustomNameplates.getInstance();
+        CNPlayer user = plugin.getPlayer(player);
+        String tag = user == null ? null : user.currentNameplate();
+        if (NONE.equals(tag)) {
+            tag = plugin.getNameplateManager().defaultNameplateId();
+        }
+        Nameplate nameplate = tag == null ? null : find(tag);
+        if (nameplate == null) {
+            return "";
+        }
+        float width = plugin.getAdvanceManager().getLineAdvance(value(user, TAG_TEXT));
+        Animation animation = animations.get(tag);
+        String moving = animation == null ? null : animation.at(tick, width);
+        return moving == null
+                ? AdventureHelper.surroundWithNameplatesFont(nameplate.createImage(width, 0, 0))
+                : moving;
     }
 
     private static @Nullable CNPlayer user(Player player) {

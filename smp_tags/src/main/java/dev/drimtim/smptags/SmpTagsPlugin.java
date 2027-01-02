@@ -35,6 +35,9 @@ public final class SmpTagsPlugin extends JavaPlugin {
         Nameplates nameplates = new Nameplates(nameplatesFolder(), getSLF4JLogger());
         Permissions permissions = new Permissions(luckPerms);
         Shop shop = new Shop(economy, permissions, mainThread, getSLF4JLogger());
+        if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
+            new TagPlaceholder(nameplates, configuration, getPluginMeta().getVersion()).register();
+        }
         TagsMenu menu = new TagsMenu(configuration, nameplates, permissions, shop, mainThread, getSLF4JLogger());
         TagsCommand command = new TagsCommand(configuration, menu);
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event ->
