@@ -8,8 +8,10 @@ import java.net.InetSocketAddress;
 import java.net.URI;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
@@ -34,11 +36,47 @@ final class PackGate implements Listener {
     private static final Duration AUTOMATIC_ANSWER = Duration.ofSeconds(1);
 
     private final SmpPackPlugin plugin;
-    private final BuildTimes buildTimes;
+    private volatile @Nullable BuildProgress progress;
+    private final Instant startedAt = Instant.now();
+    /** Those looking at the waiting window, completed when they click its button. */
+    private final Map<PlayerConfigurationConnection, CompletableFuture<Void>> waiting = new ConcurrentHashMap<>();
 
     PackGate(SmpPackPlugin plugin) {
         this.plugin = plugin;
-        this.buildTimes = new BuildTimes(plugin.getDataPath().resolve("last-build-seconds.txt"));
+    }
+
+    /** Runs every second, off the main thread. */
+    void followBuild() {
+        PackFile pack = plugin.settings().pack();
+        BuildProgress current = progress;
+        try {
+            if (current == null) {
+                current = new BuildProgress(pack.file(), plugin.getDataPath().resolve("last-build-seconds.txt"));
+                progress = current;
+            }
+            current.sample(began(pack), Instant.now());
+        } catch (IOException _) {
+            // The pack is being written right now. The next second it is tried again.
+        }
+    }
+
+    /** The server can also be what was off since the last change. */
+    private Instant began(PackFile pack) throws IOException {
+        Instant changed = pack.changedAt();
+        return changed.isAfter(startedAt) ? changed : startedAt;
+    }
+
+    private void showWaiting(PlayerConfigurationConnection connection, Settings settings) {
+        Instant now = Instant.now();
+        Instant began;
+        try {
+            began = began(settings.pack());
+        } catch (IOException _) {
+            began = startedAt;
+        }
+        BuildProgress current = progress;
+        Duration left = current == null ? Duration.ZERO : current.left(began, now);
+        settings.waiting().show(connection, Duration.between(began, now), left);
     }
 
     /** Paper runs this off the main thread and the player waits until it returns. */
@@ -47,17 +85,24 @@ final class PackGate implements Listener {
         PlayerConfigurationConnection connection = event.getConnection();
         Settings settings = plugin.settings();
         stopAskingAfterJoining();
-        waitForChanges(connection, settings);
-        if (!connection.isConnected()) {
+        int port = plugin.getServer().getPort();
+        CompletableFuture<Void> cancelled = new CompletableFuture<>();
+        String hash = null;
+        waiting.put(connection, cancelled);
+        try {
+            waitForChanges(connection, settings, cancelled);
+            if (!cancelled.isDone()) {
+                hash = waitUntilServed(connection, settings, port, cancelled);
+            }
+        } finally {
+            waiting.remove(connection);
+        }
+        if (cancelled.isDone()) {
+            connection.disconnect(settings.notReady());
             return;
         }
-        long deadline = System.nanoTime() + settings.maxWait().toNanos();
-
-        int port = plugin.getServer().getPort();
-        String hash = settings.pack().readyHash(port);
-        while (hash == null && connection.isConnected() && System.nanoTime() < deadline) {
-            Thread.sleep(500);
-            hash = settings.pack().readyHash(port);
+        if (!connection.isConnected()) {
+            return;
         }
         if (hash == null) {
             plugin.getSLF4JLogger().warn("The pack is not ready: nobody can join until it can be downloaded.");
@@ -72,6 +117,7 @@ final class PackGate implements Listener {
         ResourcePackInfo pack = ResourcePackInfo.resourcePackInfo(PACK_ID, URI.create(url), hash);
 
         long askedAt = System.nanoTime();
+        long deadline = askedAt + settings.maxWait().toNanos();
         ResourcePackStatus answer = ask(connection, pack, settings.prompt(), false, deadline);
         // After a first no, the game refuses by itself. Only a required pack makes it ask again.
         if (answer == ResourcePackStatus.DECLINED
@@ -83,24 +129,41 @@ final class PackGate implements Listener {
         }
     }
 
-    /** The button of the waiting window. */
+    /**
+     * The button of the waiting window. Whoever shows the window has to close it before
+     * disconnecting: while it is open, the game doesn't notice that the connection ended.
+     */
     @EventHandler
     void onCancel(PlayerCustomClickEvent event) {
         if (event.getIdentifier().equals(WaitingScreen.CANCEL)
                 && event.getCommonConnection() instanceof PlayerConfigurationConnection connection) {
-            connection.disconnect(plugin.settings().notReady());
+            CompletableFuture<Void> cancelled = waiting.get(connection);
+            if (cancelled != null) {
+                cancelled.complete(null);
+            }
+        }
+    }
+
+    /** Waits a second, or less if the player clicks the button. */
+    private static void pause(CompletableFuture<Void> cancelled) throws InterruptedException {
+        try {
+            cancelled.get(1, TimeUnit.SECONDS);
+        } catch (TimeoutException _) {
+            // Still waiting.
+        } catch (ExecutionException e) {
+            throw new IllegalStateException(e);
         }
     }
 
     /** An outdated pack is better than a server nobody can join, so this gives up at some point. */
-    private void waitForChanges(PlayerConfigurationConnection connection, Settings settings)
+    private void waitForChanges(
+            PlayerConfigurationConnection connection, Settings settings, CompletableFuture<Void> cancelled)
             throws InterruptedException {
         PackFile pack = settings.pack();
         if (pack.isCurrent()) {
             return;
         }
         long deadline = System.nanoTime() + settings.maxBuild().toNanos();
-        Duration expected = buildTimes.expected();
         while (!pack.isCurrent()) {
             if (!connection.isConnected()) {
                 return;
@@ -110,23 +173,37 @@ final class PackGate implements Listener {
                 connection.getAudience().closeDialog();
                 return;
             }
-            settings.waiting().show(connection, sinceTheChange(pack), expected);
-            Thread.sleep(1000);
+            showWaiting(connection, settings);
+            pause(cancelled);
+            if (cancelled.isDone()) {
+                connection.getAudience().closeDialog();
+                return;
+            }
         }
         connection.getAudience().closeDialog();
-        try {
-            buildTimes.record(pack.changedAt(), pack.builtAt());
-        } catch (IOException e) {
-            plugin.getSLF4JLogger().warn("Could not save how long the pack took", e);
-        }
     }
 
-    private static Duration sinceTheChange(PackFile pack) {
-        try {
-            return Duration.between(pack.changedAt(), Instant.now());
-        } catch (IOException _) {
-            return Duration.ZERO;
+    /**
+     * If the server stopped in the middle of a build, the pack can't be downloaded after the next
+     * start until it is built again, even if nothing changed.
+     *
+     * @return the hash of the pack, or null if the player left or it took too long
+     */
+    private @Nullable String waitUntilServed(
+            PlayerConfigurationConnection connection, Settings settings, int port, CompletableFuture<Void> cancelled)
+            throws InterruptedException {
+        String hash = settings.pack().readyHash(port);
+        if (hash != null) {
+            return hash;
         }
+        long deadline = System.nanoTime() + settings.maxWait().toNanos();
+        while (hash == null && !cancelled.isDone() && connection.isConnected() && System.nanoTime() < deadline) {
+            showWaiting(connection, settings);
+            pause(cancelled);
+            hash = cancelled.isDone() ? null : settings.pack().readyHash(port);
+        }
+        connection.getAudience().closeDialog();
+        return hash;
     }
 
     /** The final answer, or null if the player left or took too long. */

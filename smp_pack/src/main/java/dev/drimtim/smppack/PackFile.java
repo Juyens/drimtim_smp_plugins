@@ -90,8 +90,8 @@ final class PackFile {
         return newest;
     }
 
-    Instant builtAt() throws IOException {
-        return Files.getLastModifiedTime(file).toInstant();
+    Path file() {
+        return file;
     }
 
     private boolean hasItsSources() throws IOException {

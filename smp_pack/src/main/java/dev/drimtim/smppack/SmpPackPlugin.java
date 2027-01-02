@@ -1,5 +1,6 @@
 package dev.drimtim.smppack;
 
+import java.util.concurrent.TimeUnit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -14,7 +15,9 @@ public final class SmpPackPlugin extends JavaPlugin {
     public void onEnable() {
         saveDefaultConfig();
         load();
-        getServer().getPluginManager().registerEvents(new PackGate(this), this);
+        PackGate gate = new PackGate(this);
+        getServer().getPluginManager().registerEvents(gate, this);
+        getServer().getAsyncScheduler().runAtFixedRate(this, _ -> gate.followBuild(), 0, 1, TimeUnit.SECONDS);
     }
 
     /** {@code /smppack reload}: the next player to join already gets the new texts. */

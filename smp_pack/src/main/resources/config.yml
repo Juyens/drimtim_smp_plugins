@@ -25,7 +25,7 @@ waiting:
     - "<#32e632><done></#32e632><#3c3c3c><left></#3c3c3c>"
     - ""
     - "<white><time></white>"
-    - "<gray>You will join by yourself. This only happens after a change.</gray>"
+    - "<gray>You will join by yourself. It only happens sometimes, after a restart.</gray>"
   # What is left, going by how long it took the last time.
   time: "About <seconds> seconds left"
   late: "Just a few more seconds"
