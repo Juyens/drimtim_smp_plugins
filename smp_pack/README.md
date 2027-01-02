@@ -13,7 +13,7 @@ by default, with `autoHost` and `samePortHosting` on.
 | Accept | The pack loads and they enter |
 | Decline | They are not let in, and see `messages.declined` |
 | Accept, but it fails or takes longer than `max-seconds` | They are not let in, and see `messages.failed` |
-| Join while the pack is still being built | They wait, and see `messages.not-ready` if it takes too long |
+| Join before the pack can be downloaded | They see a progress bar, and `messages.not-ready` if it takes longer than `max-seconds` |
 | Join after a plugin changed its images, before the pack has them | They see a progress bar, up to `pack.max-build-seconds` |
 
 The game remembers a no and answers by itself from then on. When that happens the plugin asks again
@@ -25,8 +25,13 @@ Nothing has to be edited here. The address carries the hash of the pack, so the 
 gets the new one.
 
 The packs in `pack.sources` are compared with the built one. ResourcePackManager takes over a minute
-after a start to include their changes, and meanwhile it still serves the previous pack. The progress
-bar goes by how long it took the last time, saved in `last-build-seconds.txt`.
+to include their changes, and meanwhile it still serves the previous pack. If the server stopped in
+the middle of a build, the next start serves no pack until it is built again, even when nothing
+changed.
+
+The progress bar follows the files that ResourcePackManager copies to the folder next to the built
+pack, which is most of the work. The time before and after that is the one of the last build, saved
+in `last-build-seconds.txt`.
 
 ## Settings
 

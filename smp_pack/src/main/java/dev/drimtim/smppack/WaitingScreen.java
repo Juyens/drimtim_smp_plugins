@@ -35,34 +35,35 @@ record WaitingScreen(Component title, List<String> lines, String time, String la
                 text(config.getString("waiting.cancel", "")));
     }
 
-    void show(PlayerConfigurationConnection connection, Duration elapsed, Duration expected) {
+    void show(PlayerConfigurationConnection connection, Duration elapsed, Duration left) {
         Dialog dialog = Dialog.create(factory -> factory.empty()
                 .base(DialogBase.builder(title)
                         .canCloseWithEscape(false)
                         .pause(false)
                         .afterAction(DialogAfterAction.NONE)
-                        .body(List.of(DialogBody.plainMessage(body(elapsed, expected), WIDTH)))
+                        .body(List.of(DialogBody.plainMessage(body(elapsed, left), WIDTH)))
                         .build())
                 .type(DialogType.notice(ActionButton.create(
                         cancel, null, BUTTON_WIDTH, DialogAction.customClick(CANCEL, null)))));
         connection.getAudience().showDialog(dialog);
     }
 
-    Component body(Duration elapsed, Duration expected) {
-        long left = expected.minus(elapsed).toSeconds();
-        Component remaining = left > 0
-                ? MiniMessage.miniMessage().deserialize(time, Placeholder.unparsed("seconds", Long.toString(left)))
+    Component body(Duration elapsed, Duration left) {
+        // Rounded up to five seconds, since it is not more precise than that.
+        long seconds = Math.ceilDiv(left.toSeconds(), 5) * 5;
+        Component remaining = seconds > 0
+                ? MiniMessage.miniMessage().deserialize(time, Placeholder.unparsed("seconds", Long.toString(seconds)))
                 : text(late);
         return MiniMessage.miniMessage().deserialize(
                 String.join("<newline>", lines),
                 Placeholder.component("time", remaining),
-                Placeholder.unparsed("done", "█".repeat(done(elapsed, expected))),
-                Placeholder.unparsed("left", "█".repeat(BLOCKS - done(elapsed, expected))));
+                Placeholder.unparsed("done", "█".repeat(done(elapsed, left))),
+                Placeholder.unparsed("left", "█".repeat(BLOCKS - done(elapsed, left))));
     }
 
-    /** It never fills up before the pack is ready, since the time is only a guess. */
-    static int done(Duration elapsed, Duration expected) {
-        long blocks = BLOCKS * Math.max(0, elapsed.toMillis()) / Math.max(1, expected.toMillis());
+    /** It never fills up before the pack is ready, since the time is only an estimate. */
+    static int done(Duration elapsed, Duration left) {
+        long blocks = BLOCKS * Math.max(0, elapsed.toMillis()) / Math.max(1, elapsed.plus(left).toMillis());
         return (int) Math.min(blocks, BLOCKS - 1);
     }
 
